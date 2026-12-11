@@ -12,6 +12,7 @@ const userSchema = new mongoose.Schema(
       maxlength: [80, "Name cannot exceed 80 characters"],
     },
     // Lowercase normalization makes email lookup case-insensitive.
+    // unique creates the database index; a second index declaration is unnecessary.
     email: {
       type: String,
       required: [true, "Email address is required"],
@@ -19,8 +20,7 @@ const userSchema = new mongoose.Schema(
       lowercase: true,
       trim: true,
       maxlength: [254, "Email address is too long"],
-      match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "Enter a valid email address"],
-      index: true,
+      match: [/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/, "Enter a valid email address"],
     },
     // Excluded from normal queries and always removed from serialized output.
     password: {
