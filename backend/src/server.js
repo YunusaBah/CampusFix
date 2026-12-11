@@ -1,6 +1,7 @@
 import { env } from "./config/environment.js";
 import app from "./app.js";
 import connectDB, { disconnectDB } from "./config/database.js";
+import { closeHttpServer } from "./utils/closeHttpServer.js";
 
 let httpServer;
 let isShuttingDown = false;
@@ -9,7 +10,7 @@ let isShuttingDown = false;
  * Stop accepting new requests, finish active connections, then close MongoDB.
  * The timeout prevents a stuck connection from keeping the process alive.
  */
-const shutdown = async (signal) => {
+const shutdown = async (signal, exitCode = 0) => {
   if (isShuttingDown) return;
   isShuttingDown = true;
 
@@ -23,18 +24,23 @@ const shutdown = async (signal) => {
   forceShutdownTimer.unref();
 
   try {
-    if (httpServer) {
-      await new Promise((resolve, reject) => {
-        httpServer.close((error) => (error ? reject(error) : resolve()));
-      });
-    }
-
-    await disconnectDB();
-    clearTimeout(forceShutdownTimer);
-    process.exitCode = 0;
+    // A listen error (for example EADDRINUSE) means the server never started.
+    // closeHttpServer safely skips close() when there is no active listener.
+    await closeHttpServer(httpServer);
   } catch (error) {
-    console.error("Error during graceful shutdown:", error);
-    process.exitCode = 1;
+    console.error("HTTP server close failed:", error);
+    exitCode = 1;
+  }
+
+  try {
+    // Always release the database connection, even if closing HTTP failed.
+    await disconnectDB();
+  } catch (error) {
+    console.error("Database shutdown failed:", error);
+    exitCode = 1;
+  } finally {
+    clearTimeout(forceShutdownTimer);
+    process.exitCode = exitCode;
   }
 };
 
@@ -44,6 +50,7 @@ const startServer = async () => {
     await connectDB();
 
     httpServer = app.listen(env.PORT, () => {
+      // This callback runs only after Node successfully binds the port.
       console.log(`CampusFix API running on port ${env.PORT}`);
       console.log(`Liveness: http://localhost:${env.PORT}/api/v1/health/live`);
       console.log(`Readiness: http://localhost:${env.PORT}/api/v1/health/ready`);
@@ -51,8 +58,12 @@ const startServer = async () => {
 
     httpServer.on("error", (error) => {
       console.error("HTTP server error:", error);
-      process.exitCode = 1;
-      void shutdown("HTTP_SERVER_ERROR");
+
+      if (error.code === "EADDRINUSE") {
+        console.error(`Port ${env.PORT} is already in use. Stop the process using it or configure a different PORT.`);
+      }
+
+      void shutdown("HTTP_SERVER_ERROR", 1);
     });
   } catch (error) {
     console.error("CampusFix startup failed:", error.message);
@@ -70,7 +81,7 @@ process.once("SIGTERM", () => void shutdown("SIGTERM"));
 // unknown application state.
 process.on("unhandledRejection", (error) => {
   console.error("Unhandled promise rejection:", error);
-  void shutdown("UNHANDLED_REJECTION");
+  void shutdown("UNHANDLED_REJECTION", 1);
 });
 
 await startServer();

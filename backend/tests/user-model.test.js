@@ -16,15 +16,28 @@ test("user schema applies safe defaults and normalizes email", () => {
   assert.equal(user.isActive, true);
 });
 
-test("user schema rejects missing required fields and invalid roles", () => {
+test("user schema rejects missing required fields and invalid roles", async () => {
   const user = new User({ name: "A", email: "not-an-email", password: "short", role: "superuser" });
-  const error = user.validateSync();
+  let validationError;
 
-  assert.ok(error);
-  assert.ok(error.errors.name);
-  assert.ok(error.errors.email);
-  assert.ok(error.errors.password);
-  assert.ok(error.errors.role);
+  try {
+    await user.validate();
+  } catch (error) {
+    validationError = error;
+  }
+
+  assert.ok(validationError);
+  assert.ok(validationError.errors.name);
+  assert.ok(validationError.errors.email);
+  assert.ok(validationError.errors.password);
+  assert.ok(validationError.errors.role);
+});
+
+test("email has one unique index declaration", () => {
+  const emailIndexes = User.schema.indexes().filter(([fields]) => fields.email === 1);
+
+  assert.equal(emailIndexes.length, 1);
+  assert.equal(emailIndexes[0][1].unique, true);
 });
 
 test("password hashing produces a bcrypt hash and verifies the original password", async () => {
