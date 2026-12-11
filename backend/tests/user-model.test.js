@@ -45,7 +45,7 @@ test("password hashing produces a bcrypt hash and verifies the original password
   const hash = await hashPassword(password);
 
   assert.notEqual(hash, password);
-  assert.match(hash, /^\\$2[aby]\\$12\\$/);
+  assert.match(hash, /^\$2[aby]\$12\$/);
   assert.equal(await comparePassword(password, hash), true);
   assert.equal(await comparePassword("incorrect-password", hash), false);
 });
