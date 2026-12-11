@@ -1,0 +1,53 @@
+# CampusFix Backend
+
+The CampusFix backend is a REST API built with Node.js, Express 5 and MongoDB
+through Mongoose. It follows a layered architecture so HTTP routing, request
+handling, business rules, persistence and shared infrastructure remain
+separate as the project grows.
+
+## Requirements
+
+- Node.js 20 or later
+- npm
+- MongoDB Atlas database
+
+## Local setup
+
+1. Install dependencies with `npm ci`.
+2. Copy `.env.example` to `.env`.
+3. Set the MongoDB Atlas URI and a random JWT secret of at least 32 characters.
+4. Start the development server with `npm run dev`.
+
+Never commit `.env` or share database credentials.
+
+## Environment variables
+
+| Variable | Description |
+| --- | --- |
+| NODE_ENV | `development`, `test` or `production` |
+| PORT | HTTP port (defaults to 5000) |
+| MONGODB_URI | MongoDB connection URI |
+| JWT_SECRET | Random secret reserved for signing authentication tokens |
+| CLIENT_URL | Exact frontend origin permitted by CORS |
+
+## Health endpoints
+
+- `GET /api/v1/health/live` — confirms that the HTTP process responds.
+- `GET /api/v1/health/ready` — confirms that MongoDB is connected; returns HTTP 503 otherwise.
+- `GET /api/v1/health` — compatibility readiness endpoint.
+
+## Standard response shapes
+
+Success responses use `success`, `message` and `data`, with optional `meta`.
+Error responses use `success: false`, `message` and a stable machine-readable
+`code`. Detailed error information is limited to non-production environments.
+
+## Tests
+
+Run the automated test suite with:
+
+```bash
+npm test
+```
+
+Tests use Node.js' built-in test runner and do not require a live MongoDB server.
