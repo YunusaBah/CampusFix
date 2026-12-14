@@ -51,3 +51,12 @@ npm test
 ```
 
 Tests use Node.js' built-in test runner and do not require a live MongoDB server.
+
+
+## User management (administrator only)
+
+- \`GET /api/v1/users\` — paginated account directory; supports \`page\`, \`limit\`, \`search\`, \`role\`, \`status=active|inactive\`, and \`sort=newest|oldest|name\`.
+- \`GET /api/v1/users/:id\` — retrieve an account.
+- \`PATCH /api/v1/users/:id\` — update \`name\`, \`phone\`, \`role\`, or \`isActive\`.
+
+Password hashes are excluded from directory and detail queries. Administrators cannot change their own role or deactivate themselves, and the final active administrator cannot be demoted or deactivated. Accounts are deactivated rather than hard-deleted so issue ownership and history remain intact.
