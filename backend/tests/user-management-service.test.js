@@ -10,9 +10,10 @@ test("lists users with escaped filters, safe fields, sorting and pagination", as
   const service = createUserManagementService({ userModel });
   const result = await service.list({page:1,limit:10,role:"student",status:"active",search:"a+b",sort:"name"});
   assert.deepEqual(calls[0], { role:"student", isActive:true, $or:[
-    {name:{$regex:"a\\\\+b",$options:"i"}}, {email:{$regex:"a\\\\+b",$options:"i"}}
+    {name:{$regex:"a\\+b",$options:"i"}}, {email:{$regex:"a\\+b",$options:"i"}}
   ]});
-  assert.equal(result.pagination.total,1); assert.equal(result.pagination.totalPages,1);
+  assert.equal(result.pagination.total,1);
+  assert.equal(result.pagination.totalPages,1);
 });
 test("rejects malformed user identifiers before database access", async () => {
   const service = createUserManagementService({userModel:{}});
@@ -38,6 +39,8 @@ test("updates only validated editable fields", async () => {
   const target={_id:id,name:"Old Name",email:"user@example.com",phone:null,role:"student",isActive:true,saved:false,async save(){this.saved=true;}};
   const service=createUserManagementService({userModel:{findById:async()=>target}});
   const updated=await service.update(id,{name:"New Name",role:"maintenance"},{_id:otherId});
-  assert.equal(updated.name,"New Name"); assert.equal(updated.role,"maintenance");
-  assert.equal(updated.email,"user@example.com"); assert.equal(updated.saved,true);
+  assert.equal(updated.name,"New Name");
+  assert.equal(updated.role,"maintenance");
+  assert.equal(updated.email,"user@example.com");
+  assert.equal(updated.saved,true);
 });
