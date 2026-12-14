@@ -16,29 +16,32 @@ test("issue model exposes the expected status and priority choices", () => {
   assert.deepEqual(ISSUE_STATUSES, ["pending", "under_review", "assigned", "in_progress", "resolved", "rejected"]);
 });
 
-test("valid issue documents default to pending and medium priority", () => {
+test("valid issue documents default to pending and medium priority", async () => {
   const issue = new Issue(validIssue());
-  assert.equal(issue.validateSync(), undefined);
+  await issue.validate();
   assert.equal(issue.status, "pending");
   assert.equal(issue.priority, "medium");
   assert.equal(issue.assignedTo, null);
   assert.equal(issue.statusHistory.length, 0);
 });
 
-test("issue requires a reporter, title, description, category and location", () => {
+test("issue requires a reporter, title, description, category and location", async () => {
   const issue = new Issue({});
-  const error = issue.validateSync();
-  assert.ok(error);
-  for (const field of ["reportedBy", "title", "description", "category", "location"]) {
-    assert.ok(error.errors[field], `Expected ${field} validation error`);
-  }
+  await assert.rejects(issue.validate(), (error) => {
+    for (const field of ["reportedBy", "title", "description", "category", "location"]) {
+      assert.ok(error.errors[field], `Expected ${field} validation error`);
+    }
+    return true;
+  });
 });
 
-test("issue rejects invalid priority and status values", () => {
+test("issue rejects invalid priority and status values", async () => {
   const issue = new Issue({ ...validIssue(), priority: "critical", status: "closed" });
-  const error = issue.validateSync();
-  assert.ok(error.errors.priority);
-  assert.ok(error.errors.status);
+  await assert.rejects(issue.validate(), (error) => {
+    assert.ok(error.errors.priority);
+    assert.ok(error.errors.status);
+    return true;
+  });
 });
 
 test("issue indexes cover reporter, assignee, status and category lookups", () => {
@@ -49,13 +52,13 @@ test("issue indexes cover reporter, assignee, status and category lookups", () =
   assert.ok(indexedFields.includes("category,createdAt"));
 });
 
-test("status history records who changed the status and when", () => {
+test("status history records who changed the status and when", async () => {
   const changedBy = new mongoose.Types.ObjectId();
   const issue = new Issue({
     ...validIssue(),
     statusHistory: [{ status: "pending", changedBy, note: "Submitted" }],
   });
-  assert.equal(issue.validateSync(), undefined);
+  await issue.validate();
   assert.equal(String(issue.statusHistory[0].changedBy), String(changedBy));
   assert.ok(issue.statusHistory[0].changedAt instanceof Date);
 });

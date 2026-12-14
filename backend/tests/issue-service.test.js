@@ -40,7 +40,7 @@ test("create always assigns the authenticated reporter and pending status", asyn
 
 test("student cannot read another student's issue", async () => {
   const service = createIssueService({
-    issueModel: { findById: async () => populatedQuery(makeIssue({ reportedBy: "65f000000000000000000099" })) },
+    issueModel: { findById: () => populatedQuery(makeIssue({ reportedBy: "65f000000000000000000099" })) },
   });
   await assert.rejects(
     () => service.getById(issueId, reporter),
