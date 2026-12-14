@@ -5,6 +5,7 @@ import cookieParser from "cookie-parser";
 import { env } from "./config/environment.js";
 import healthRoutes from "./routes/healthRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
+import issueRoutes from "./routes/issueRoutes.js";
 import notFoundMiddleware from "./middleware/notFoundMiddleware.js";
 import errorMiddleware from "./middleware/errorMiddleware.js";
 const app = express();
@@ -22,6 +23,8 @@ app.use(cookieParser());
 app.use("/api/v1/health", healthRoutes);
 // Registration, login and current-account routes.
 app.use("/api/v1/auth", authRoutes);
+// Issue reporting and resolution workflows.
+app.use("/api/v1/issues", issueRoutes);
 app.use(notFoundMiddleware);
 app.use(errorMiddleware);
 export default app;
