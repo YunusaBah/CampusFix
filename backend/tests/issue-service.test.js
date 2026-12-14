@@ -120,3 +120,20 @@ test("non-owner cannot delete an issue", async () => {
     (error) => error instanceof AppError && error.statusCode === 403
   );
 });
+
+test("administrator can return assigned work to review and release its assignee", async () => {
+  const issue = makeIssue({ status: "assigned", assignedTo: staff._id });
+  const service = createIssueService({ issueModel: { findById: async () => issue } });
+  const updated = await service.updateStatus(issueId, { status: "under_review", note: "Needs reassessment" }, admin);
+  assert.equal(updated.status, "under_review");
+  assert.equal(updated.assignedTo, null);
+});
+
+test("administrator cannot mark an issue assigned without using the assignment workflow", async () => {
+  const issue = makeIssue({ status: "under_review" });
+  const service = createIssueService({ issueModel: { findById: async () => issue } });
+  await assert.rejects(
+    () => service.updateStatus(issueId, { status: "assigned" }, admin),
+    (error) => error instanceof AppError && error.code === "INVALID_STATUS_TRANSITION"
+  );
+});

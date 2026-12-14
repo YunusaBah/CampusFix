@@ -131,9 +131,9 @@ export const createIssueService = ({ issueModel = Issue, userModel = User } = {}
     const issue = ensureIssueFound(await issueModel.findById(issueId));
     const allowedTransitions = {
       pending: ["under_review", "rejected"],
-      under_review: ["assigned", "rejected"],
+      under_review: ["rejected"],
       assigned: ["in_progress", "under_review"],
-      in_progress: ["resolved", "assigned"],
+      in_progress: ["resolved"],
       resolved: [],
       rejected: [],
     };
@@ -157,6 +157,9 @@ export const createIssueService = ({ issueModel = Issue, userModel = User } = {}
     }
 
     issue.status = status;
+    // Returning work to review releases the previous assignee so it cannot
+    // remain visible in a maintenance user's active queue.
+    if (status === "under_review") issue.assignedTo = null;
     issue.statusHistory.push({ status, changedBy: user._id ?? user.id, note });
     await issue.save();
     return issue;
