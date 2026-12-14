@@ -1,53 +1,50 @@
 # CampusFix Backend
 
-The CampusFix backend is a REST API built with Node.js, Express 5 and MongoDB
-through Mongoose. It follows a layered architecture so HTTP routing, request
-handling, business rules, persistence and shared infrastructure remain
-separate as the project grows.
+REST API for the CampusFix campus issue reporting and resolution platform.
 
-## Requirements
+## Stack
+- Node.js and Express 5
+- MongoDB Atlas with Mongoose
+- JWT authentication and bcrypt password hashing
+- Zod request validation
+- Node.js built-in test runner
 
-- Node.js 20 or later
-- npm
-- MongoDB Atlas database
+## Local development
+1. Copy \`.env.example\` to \`.env\` and configure the required values.
+2. Install dependencies with \`npm ci\`.
+3. Start the API with \`npm run dev\`.
+4. Run automated tests with \`npm test\`.
 
-## Local setup
+## API base path
+All application endpoints are versioned under \`/api/v1\`.
 
-1. Install dependencies with `npm ci`.
-2. Copy `.env.example` to `.env`.
-3. Set the MongoDB Atlas URI and a random JWT secret of at least 32 characters.
-4. Start the development server with `npm run dev`.
+### Health
+- \`GET /health/live\`
+- \`GET /health/ready\`
 
-Never commit `.env` or share database credentials.
+### Authentication
+- \`POST /auth/register\`
+- \`POST /auth/login\`
+- \`GET /auth/me\`
 
-## Environment variables
+### Issues
+- \`POST /issues\`
+- \`GET /issues\`
+- \`GET /issues/:id\`
+- \`PUT /issues/:id\`
+- \`DELETE /issues/:id\`
+- \`PATCH /issues/:id/assign\`
+- \`PATCH /issues/:id/status\`
 
-| Variable | Description |
-| --- | --- |
-| NODE_ENV | `development`, `test` or `production` |
-| PORT | HTTP port (defaults to 5000) |
-| MONGODB_URI | MongoDB connection URI |
-| JWT_SECRET | Random secret reserved for signing authentication tokens |
-| CLIENT_URL | Exact frontend origin permitted by CORS |
+### User management (administrator only)
+- \`GET /users\` — paginated account directory; supports \`page\`, \`limit\`, \`search\`, \`role\`, \`status=active|inactive\`, and \`sort=newest|oldest|name\`.
+- \`GET /users/:id\` — retrieve a user account.
+- \`PATCH /users/:id\` — update \`name\`, \`phone\`, \`role\`, or \`isActive\`.
 
-## Health endpoints
+Password hashes are never selected for user-directory responses. Administrators cannot change their own role or deactivate themselves, and the final active administrator cannot be demoted or deactivated. Accounts are deactivated rather than hard-deleted so issue ownership and status history remain intact.
 
-- `GET /api/v1/health/live` — confirms that the HTTP process responds.
-- `GET /api/v1/health/ready` — confirms that MongoDB is connected; returns HTTP 503 otherwise.
-- `GET /api/v1/health` — compatibility readiness endpoint.
-
-## Standard response shapes
-
-Success responses use `success`, `message` and `data`, with optional `meta`.
-Error responses use `success: false`, `message` and a stable machine-readable
-`code`. Detailed error information is limited to non-production environments.
-
-## Tests
-
-Run the automated test suite with:
-
-```bash
-npm test
-```
-
-Tests use Node.js' built-in test runner and do not require a live MongoDB server.
+## Security notes
+- Public registration always creates a student account; role escalation is rejected.
+- Authentication reloads the active user from MongoDB on each protected request, so role changes and deactivation take effect on the next request.
+- Password hashes are excluded from normal queries and serialized user objects.
+- Never commit \`.env\` files or publish credentials.
