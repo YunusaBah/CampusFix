@@ -7,6 +7,8 @@ const reporter = { _id: "65f000000000000000000001", role: "student" };
 const admin = { _id: "65f000000000000000000002", role: "admin" };
 const staff = { _id: "65f000000000000000000003", role: "maintenance" };
 const issueId = "65f000000000000000000010";
+const categoryId = "65f000000000000000000020";
+const activeCategoryModel = { findOne: async () => ({ _id: categoryId, isActive: true }) };
 
 const makeIssue = (overrides = {}) => ({
   _id: issueId,
@@ -30,9 +32,10 @@ test("create always assigns the authenticated reporter and pending status", asyn
   let payload;
   const issue = makeIssue();
   const service = createIssueService({
+    categoryModel: activeCategoryModel,
     issueModel: { create: async (data) => { payload = data; return issue; } },
   });
-  await service.create({ title: issue.title }, reporter);
+  await service.create({ title: issue.title, category: categoryId }, reporter);
   assert.equal(payload.reportedBy, reporter._id);
   assert.equal(payload.status, "pending");
   assert.equal(payload.statusHistory[0].status, "pending");

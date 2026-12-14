@@ -12,7 +12,7 @@ import {
 const valid = {
   title: "Broken water pipe",
   description: "There is a leaking water pipe beside the main lecture hall.",
-  category: "Plumbing",
+  category: "65f000000000000000000099",
   location: "Main lecture hall",
   priority: "high",
 };

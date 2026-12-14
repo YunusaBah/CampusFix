@@ -6,7 +6,7 @@ import Issue, { ISSUE_PRIORITIES, ISSUE_STATUSES } from "../src/models/Issue.js"
 const validIssue = () => ({
   title: "Broken water pipe",
   description: "There is a leaking water pipe beside the main lecture hall.",
-  category: "Plumbing",
+  category: new mongoose.Types.ObjectId(),
   location: "Main lecture hall",
   reportedBy: new mongoose.Types.ObjectId(),
 });

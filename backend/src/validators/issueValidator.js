@@ -6,7 +6,7 @@ const objectIdSchema = z.string().regex(/^[a-f\d]{24}$/i, "A valid resource ID i
 const issueFields = {
   title: z.string().trim().min(5).max(120),
   description: z.string().trim().min(20).max(5000),
-  category: z.string().trim().min(2).max(50),
+  category: objectIdSchema,
   location: z.string().trim().min(2).max(160),
   priority: z.enum(ISSUE_PRIORITIES),
 };
@@ -39,7 +39,7 @@ export const issueQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(10),
   status: z.enum(ISSUE_STATUSES).optional(),
   priority: z.enum(ISSUE_PRIORITIES).optional(),
-  category: z.string().trim().min(1).max(50).optional(),
+  category: objectIdSchema.optional(),
   search: z.string().trim().min(1).max(100).optional(),
   sort: z.enum(["newest", "oldest"]).default("newest"),
 }).strict();
