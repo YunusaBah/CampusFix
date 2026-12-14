@@ -7,6 +7,7 @@ import healthRoutes from "./routes/healthRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import issueRoutes from "./routes/issueRoutes.js";
 import userManagementRoutes from "./routes/userManagementRoutes.js";
+import categoryRoutes from "./routes/categoryRoutes.js";
 import notFoundMiddleware from "./middleware/notFoundMiddleware.js";
 import errorMiddleware from "./middleware/errorMiddleware.js";
 const app = express();
@@ -28,6 +29,7 @@ app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/issues", issueRoutes);
 // Administrative account directory and lifecycle controls.
 app.use("/api/v1/users", userManagementRoutes);
+app.use("/api/v1/categories", categoryRoutes);
 app.use(notFoundMiddleware);
 app.use(errorMiddleware);
 export default app;

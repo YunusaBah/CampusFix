@@ -60,3 +60,12 @@ Tests use Node.js' built-in test runner and do not require a live MongoDB server
 - \`PATCH /api/v1/users/:id\` — update \`name\`, \`phone\`, \`role\`, or \`isActive\`.
 
 Password hashes are excluded from directory and detail queries. Administrators cannot change their own role or deactivate themselves, and the final active administrator cannot be demoted or deactivated. Accounts are deactivated rather than hard-deleted so issue ownership and history remain intact.
+
+## Category management (authenticated catalogue; administrator writes)
+- `GET /api/v1/categories` — active categories for all authenticated users; administrators may request `status=inactive|all`, `search`, and `sort=name|oldest|newest|custom`.
+- `GET /api/v1/categories/:id` — retrieve a category; inactive records are visible only to administrators.
+- `POST /api/v1/categories` — create a category (admin only).
+- `PATCH /api/v1/categories/:id` — update name, description, color, icon, sort order or active state (admin only).
+- `DELETE /api/v1/categories/:id` — deactivate a category (admin only). Records are retained to preserve issue history.
+
+Issues now reference categories by MongoDB ObjectId. New issues and category changes must reference an active category.

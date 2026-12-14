@@ -1,0 +1,8 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {createCategorySchema,updateCategorySchema,categoryParamsSchema,categoryQuerySchema} from "../src/validators/categoryValidator.js";
+test("category creation trims input and applies defaults",()=>{const v=createCategorySchema.parse({name:" Water & Plumbing "});assert.equal(v.name,"Water & Plumbing");assert.equal(v.color,"#64748b");assert.equal(v.icon,"tag");});
+test("category update accepts partial allow-listed fields only",()=>{assert.equal(updateCategorySchema.safeParse({name:"Electrical"}).success,true);for(const v of [{},{slug:"x"},{createdBy:"x"},{_id:"x"},{isDeleted:true}])assert.equal(updateCategorySchema.safeParse(v).success,false);});
+test("category validators reject invalid presentation values",()=>{assert.equal(createCategorySchema.safeParse({name:"Water",color:"red"}).success,false);assert.equal(createCategorySchema.safeParse({name:"Water",sortOrder:-1}).success,false);assert.equal(updateCategorySchema.safeParse({isActive:"false"}).success,false);});
+test("category identifiers require MongoDB ObjectIds",()=>{assert.equal(categoryParamsSchema.safeParse({id:"507f1f77bcf86cd799439011"}).success,true);assert.equal(categoryParamsSchema.safeParse({id:"bad"}).success,false);});
+test("category query defaults to active and custom order",()=>{const v=categoryQuerySchema.parse({});assert.equal(v.status,"active");assert.equal(v.sort,"custom");assert.equal(categoryQuerySchema.safeParse({status:"everything"}).success,false);});

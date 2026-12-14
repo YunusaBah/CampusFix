@@ -44,14 +44,8 @@ const issueSchema = new mongoose.Schema(
       minlength: [20, "Please provide at least 20 characters of detail"],
       maxlength: [5000, "Issue description cannot exceed 5000 characters"],
     },
-    // Kept as a validated label until the dedicated Category component is added.
-    category: {
-      type: String,
-      required: [true, "Issue category is required"],
-      trim: true,
-      minlength: [2, "Category must contain at least 2 characters"],
-      maxlength: [50, "Category cannot exceed 50 characters"],
-    },
+    // Store a relationship so category updates remain consistent.
+    category: { type: mongoose.Schema.Types.ObjectId, ref: "Category", required: [true, "Issue category is required"] },
     location: {
       type: String,
       required: [true, "Issue location is required"],

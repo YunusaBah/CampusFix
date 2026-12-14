@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import Issue from "../models/Issue.js";
 import User from "../models/User.js";
+import Category from "../models/Category.js";
 import AppError from "../utils/AppError.js";
 
 const idOf = (value) => String(value?._id ?? value?.id ?? value);
@@ -16,8 +17,15 @@ const ensureIssueFound = (issue) => {
   return issue;
 };
 
-export const createIssueService = ({ issueModel = Issue, userModel = User } = {}) => {
-  const create = async (input, user) => issueModel.create({
+export const createIssueService = ({ issueModel = Issue, userModel = User, categoryModel = Category } = {}) => {
+  const ensureActiveCategory = async (id) => {
+    if (!mongoose.isValidObjectId(id)) throw new AppError("A valid issue category is required", 422, "INVALID_CATEGORY");
+    const category = await categoryModel.findOne({ _id: id, isActive: true });
+    if (!category) throw new AppError("The selected category is unavailable", 422, "INVALID_CATEGORY");
+  };
+  const create = async (input, user) => {
+    await ensureActiveCategory(input.category);
+    return issueModel.create({
     ...input,
     reportedBy: user._id ?? user.id,
     status: "pending",
@@ -26,7 +34,8 @@ export const createIssueService = ({ issueModel = Issue, userModel = User } = {}
       changedBy: user._id ?? user.id,
       note: "Issue submitted",
     }],
-  });
+    });
+  };
 
   const list = async (user, filters) => {
     const query = {};
@@ -52,7 +61,8 @@ export const createIssueService = ({ issueModel = Issue, userModel = User } = {}
         .skip((page - 1) * limit)
         .limit(limit)
         .populate("reportedBy", "name email")
-        .populate("assignedTo", "name email"),
+        .populate("assignedTo", "name email")
+        .populate("category", "name slug color icon"),
       issueModel.countDocuments(query),
     ]);
 
@@ -75,6 +85,7 @@ export const createIssueService = ({ issueModel = Issue, userModel = User } = {}
       await issueModel.findById(issueId)
         .populate("reportedBy", "name email")
         .populate("assignedTo", "name email")
+        .populate("category", "name slug color icon")
     );
     if (!canReadIssue(issue, user)) {
       throw new AppError("You do not have permission to view this issue", 403, "FORBIDDEN");
@@ -88,6 +99,7 @@ export const createIssueService = ({ issueModel = Issue, userModel = User } = {}
     if (user.role !== "admin" && !(user.role === "student" && isOwner && issue.status === "pending")) {
       throw new AppError("You cannot edit this issue", 403, "FORBIDDEN");
     }
+    if (input.category !== undefined) await ensureActiveCategory(input.category);
     Object.assign(issue, input);
     await issue.save();
     return issue;
