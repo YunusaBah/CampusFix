@@ -24,8 +24,14 @@ export default function UsersPage() {
     if (!editing && (!form.email.trim() || form.password.length < 8)) return toast.error('Enter a valid email and password of at least 8 characters')
     setSaving(true)
     try {
-      if (editing) await updateManagedUser(editing._id, { name: form.name.trim(), phone: form.phone || null, role: form.role })
-      else await createMaintenanceUser(form)
+      if (editing) {
+        await updateManagedUser(editing._id, { name: form.name.trim(), phone: form.phone || null, role: form.role })
+      } else {
+        // The API schema is strict and assigns the maintenance role on the server.
+        // Do not send the UI-only role field with this create request.
+        const { name, email, phone, password } = form
+        await createMaintenanceUser({ name: name.trim(), email: email.trim(), phone: phone || null, password })
+      }
       toast.success(editing ? 'User updated' : 'Maintenance account created')
       setForm(blank); setEditing(null); await load()
     } catch (error) { toast.error(getApiError(error)) } finally { setSaving(false) }
