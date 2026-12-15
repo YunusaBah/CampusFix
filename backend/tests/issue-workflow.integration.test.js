@@ -219,3 +219,75 @@ test("HTTP integration: registration, ownership, assignment and issue resolution
   assert.equal(studentReadResponse.status, 200);
   assert.equal(studentRead.data.issue.status, "resolved");
 });
+
+
+test("HTTP security regression: unauthenticated and non-privileged workflow actions are rejected", async () => {
+  const unauthenticated = await fetch(`${baseUrl}/api/v1/issues/${ids.issue}`);
+  assert.equal(unauthenticated.status, 401);
+
+  const studentToken = signToken(ids.student);
+  const studentAssign = await fetch(`${baseUrl}/api/v1/issues/${ids.issue}/assign`, {
+    method: "PATCH",
+    headers: { Authorization: `Bearer ${studentToken}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ assignedTo: ids.maintenance, note: "Attempted privilege escalation" }),
+  });
+  assert.equal(studentAssign.status, 403);
+
+  const maintenanceToken = signToken(ids.maintenance);
+  const maintenanceAssign = await fetch(`${baseUrl}/api/v1/issues/${ids.issue}/assign`, {
+    method: "PATCH",
+    headers: { Authorization: `Bearer ${maintenanceToken}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ assignedTo: ids.otherMaintenance, note: "Attempted reassignment" }),
+  });
+  assert.equal(maintenanceAssign.status, 403);
+
+  const studentCreateCategory = await fetch(`${baseUrl}/api/v1/categories`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${studentToken}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ name: "Unauthorized Category" }),
+  });
+  assert.equal(studentCreateCategory.status, 403);
+
+  const studentCreateStaff = await fetch(`${baseUrl}/api/v1/users/maintenance`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${studentToken}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ name: "Injected Staff", email: "injected@example.test", password: "StrongPass123!" }),
+  });
+  assert.equal(studentCreateStaff.status, 403);
+});
+
+test("HTTP workflow regression: resolved issues are immutable to students and terminal to administrators", async () => {
+  const studentToken = signToken(ids.student);
+  const studentUpdate = await fetch(`${baseUrl}/api/v1/issues/${ids.issue}`, {
+    method: "PUT",
+    headers: { Authorization: `Bearer ${studentToken}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ title: "Unauthorized change after resolution" }),
+  });
+  assert.equal(studentUpdate.status, 403);
+
+  const studentDelete = await fetch(`${baseUrl}/api/v1/issues/${ids.issue}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${studentToken}` },
+  });
+  assert.equal(studentDelete.status, 403);
+  assert.equal(issueRecords.has(ids.issue), true);
+
+  const adminToken = signToken(ids.admin);
+  const reopenResolved = await fetch(`${baseUrl}/api/v1/issues/${ids.issue}/status`, {
+    method: "PATCH",
+    headers: { Authorization: `Bearer ${adminToken}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ status: "in_progress", note: "Attempted reopening" }),
+  });
+  const body = await reopenResolved.json();
+  assert.equal(reopenResolved.status, 409);
+  assert.equal(body.code, "INVALID_STATUS_TRANSITION");
+});
+
+test("HTTP validation regression: malformed issue identifiers are rejected before database lookup", async () => {
+  const response = await fetch(`${baseUrl}/api/v1/issues/not-an-object-id`, {
+    headers: { Authorization: `Bearer ${signToken(ids.admin)}` },
+  });
+  const body = await response.json();
+  assert.equal(response.status, 400);
+  assert.equal(body.code, "INVALID_IDENTIFIER");
+});
