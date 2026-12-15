@@ -102,3 +102,22 @@
 @media (max-width: 1100px) { .dashboard-sidebar { width: 225px; } .dashboard-main { width: calc(100% - 225px); margin-left: 225px; } .metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 760px) { .dashboard-sidebar { width: 68px; padding: 20px 9px 12px; } .dashboard-brand { justify-content: center; padding: 0 0 30px; } .dashboard-brand > span:last-child, .sidebar-caption, .dashboard-nav-link:not(.active), .dashboard-nav-link.active { font-size: 0; } .dashboard-nav-link { justify-content: center; padding: 0; } .dashboard-nav-link i { width: auto; font-size: 17px; } .dashboard-nav-link.active { font-size: 0; } .nav-soon, .sidebar-campus span, .sidebar-logout { display: none; } .sidebar-campus { justify-content: center; padding-inline: 0; } .sidebar-campus i { font-size: 19px; } .dashboard-main { width: calc(100% - 68px); margin-left: 68px; } .dashboard-topbar { height: 66px; padding-inline: 15px; } .topbar-context { gap: 7px; } .topbar-context > span:last-child { display: none; } .topbar-mobile-brand { display: inline; } .account-copy { display: none; } .dashboard-content { padding: 28px 16px 45px; } .dashboard-heading { align-items: flex-start; flex-direction: column; } .dashboard-date { align-self: flex-start; } .dashboard-two-column { grid-template-columns: 1fr; } }
 @media (max-width: 480px) { .metrics-grid { gap: 9px; } .metric-card { min-height: 132px; padding: 13px; } .metric-value { font-size: 23px; } .metric-label { font-size: 9px; } .dashboard-panel { padding: 15px; } .issue-status { font-size: 7px; } .recent-issue-row { gap: 8px; } .issue-row-icon { width: 30px; height: 30px; } .breakdown-row { grid-template-columns: 82px minmax(25px, 1fr) 20px; gap: 7px; font-size: 8px; } }
+
+
+/* Administrator account and category management */
+.admin-management-panel { padding: 22px; }
+.admin-management-form { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+.admin-management-form label { display: flex; flex-direction: column; gap: 6px; color: #514b42; font-size: 10px; font-weight: 750; }
+.admin-management-form .form-control { min-height: 39px; border-color: #e8e2d8; border-radius: 7px; font-size: 11px; }
+.admin-management-form .form-control:focus, .admin-management-filters .form-control:focus, .admin-management-filters .form-select:focus { border-color: #e87516; box-shadow: 0 0 0 .2rem rgba(232,117,22,.12); }
+.admin-management-form label small { color: #999187; font-size: 9px; font-weight: 400; }
+.admin-management-form > div { grid-column: 1/-1; }
+.admin-management-filters { display: grid; grid-template-columns: minmax(180px,1fr) 180px 160px; gap: 10px; margin-bottom: 16px; }
+.admin-management-filters .form-control, .admin-management-filters .form-select { min-height: 39px; border-color: #e8e2d8; font-size: 11px; }
+.admin-management-panel .table { font-size: 11px; }
+.admin-management-panel .table th { color: #8c857a; font-size: 9px; letter-spacing: .5px; text-transform: uppercase; }
+.admin-management-panel .table td { color: #5e584f; }
+.category-form { grid-template-columns: 2fr 2fr 100px 1fr 120px; align-items: end; }
+.category-color-dot { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; vertical-align: middle; }
+@media(max-width:900px) { .category-form { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media(max-width:650px) { .admin-management-form, .admin-management-filters, .category-form { grid-template-columns: 1fr; } .admin-management-form > div { grid-column: auto; } }
