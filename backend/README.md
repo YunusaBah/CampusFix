@@ -29,7 +29,7 @@ Edit `.env` locally. Required variables:
 | `MONGODB_URI` | MongoDB connection URI |
 | `JWT_SECRET` | Random JWT signing secret; minimum 32 characters |
 | `JWT_EXPIRES_IN` | JWT lifetime; defaults to `1d` |
-| `CLIENT_URL` | Exact frontend origin allowed by CORS |
+| `CLIENT_URL` | Configured frontend origin; CampusFix's stable and deployment-specific Cloudflare Pages hostnames are also allowed |
 | `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name |
 | `CLOUDINARY_API_KEY` | Cloudinary API key |
 | `CLOUDINARY_API_SECRET` | Cloudinary API secret |
@@ -83,6 +83,6 @@ Tests run using Node.js' built-in test runner. The current suite includes unit a
 - JWT verification checks the algorithm, issuer and audience; authentication reloads the current active account from MongoDB.
 - Zod validators reject unknown request fields and malformed identifiers.
 - Backend services enforce role, ownership and issue workflow rules.
-- Helmet, exact-origin CORS, request size limits and API rate limits are enabled.
+- Helmet, a restricted CampusFix-specific CORS allowlist, request size limits and API rate limits are enabled.
 - Production error responses do not expose stack traces or validation internals.
 - The in-memory rate-limit store is suitable for the current single-instance setup; use a shared store before horizontal scaling.

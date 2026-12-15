@@ -20,11 +20,21 @@ const app = express();
 app.set("trust proxy", env.NODE_ENV === "production" ? 1 : false);
 app.disable("x-powered-by");
 app.use(helmet());
+
+// Cloudflare Pages gives each deployment a unique hostname as well as the
+// stable project hostname. Restrict the wildcard to this one Pages project;
+// do not allow arbitrary *.pages.dev sites to call the API.
+const isCampusFixPagesOrigin = (origin) =>
+  origin === "https://campusfix-utg.pages.dev" ||
+  /^https:\/\/[a-z0-9-]+\.campusfix-utg\.pages\.dev$/i.test(origin);
+
 app.use(cors({
-  // A callback is required to reject disallowed origins; a string origin only
-  // controls the response header and still lets the request reach controllers.
+  // Keep the configured frontend origin and the project's stable and
+  // deployment-specific Cloudflare Pages origins working across deployments.
   origin: (origin, callback) => {
-    if (!origin || origin === env.CLIENT_URL) return callback(null, true);
+    if (!origin || origin === env.CLIENT_URL || isCampusFixPagesOrigin(origin)) {
+      return callback(null, true);
+    }
     return callback(new Error("Not allowed by CORS"));
   },
   credentials: true,

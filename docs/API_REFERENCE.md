@@ -220,5 +220,5 @@ Dashboard scope is derived from the authenticated user; a client cannot request 
 - Authentication rate limit: 10 requests per IP per 15 minutes.
 - JSON body maximum: 1 MB; URL-encoded body maximum: 16 KB.
 - Production trusts one reverse-proxy hop for client IP resolution; development/test does not trust forwarded IP headers.
-- CORS allows the exact `CLIENT_URL` origin and requests without an Origin header.
+- CORS allows the configured `CLIENT_URL`, the stable `https://campusfix-utg.pages.dev` origin, and HTTPS deployment hostnames ending in `.campusfix-utg.pages.dev`; unrelated origins remain blocked.
 - API errors use stable JSON response codes. Production hides internal stack traces.
