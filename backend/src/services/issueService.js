@@ -42,16 +42,37 @@ export const createIssueService = ({ issueModel = Issue, userModel = User, categ
     if (filters.status) query.status = filters.status;
     if (filters.priority) query.priority = filters.priority;
     if (filters.category) query.category = filters.category;
+
+    // Escape regular-expression operators so search input is treated as literal text.
     if (filters.search) {
-      const escaped = filters.search.replace(/[.*+?^\u0024{}()|[\]\\]/g, "\\$&");
+      const escaped = filters.search
+        .replace(/[.*+?^$()|[\]\\]/g, "\\$&")
+        .replace(/[{}]/g, "\\$&");
       query.$or = [
+        { ticketNumber: { $regex: escaped, $options: "i" } },
         { title: { $regex: escaped, $options: "i" } },
         { description: { $regex: escaped, $options: "i" } },
         { location: { $regex: escaped, $options: "i" } },
       ];
     }
+
+    // Date-only filters are interpreted as UTC calendar days. The upper bound
+    // is exclusive so every timestamp on dateTo is included.
+    if (filters.dateFrom || filters.dateTo) {
+      query.createdAt = {};
+      if (filters.dateFrom) query.createdAt.$gte = new Date(filters.dateFrom + "T00:00:00.000Z");
+      if (filters.dateTo) {
+        const endExclusive = new Date(filters.dateTo + "T00:00:00.000Z");
+        endExclusive.setUTCDate(endExclusive.getUTCDate() + 1);
+        query.createdAt.$lt = endExclusive;
+      }
+    }
+
     const { page, limit } = filters;
-    const sort = filters.sort === "oldest" ? { createdAt: 1 } : { createdAt: -1 };
+    const sortField = filters.sortBy ?? "createdAt";
+    const sortDirection = filters.sortOrder === "asc" || (!filters.sortOrder && filters.sort === "oldest") ? 1 : -1;
+    // _id is a deterministic tie-breaker for records sharing a sort value.
+    const sort = { [sortField]: sortDirection, _id: sortDirection };
     const [items, total] = await Promise.all([
       issueModel.find(query).sort(sort).skip((page - 1) * limit).limit(limit)
         .populate("reportedBy", "name email").populate("assignedTo", "name email")
@@ -59,9 +80,16 @@ export const createIssueService = ({ issueModel = Issue, userModel = User, categ
         .populate("resolution.resolvedBy", "name email").populate("rejection.rejectedBy", "name email"),
       issueModel.countDocuments(query),
     ]);
+    const totalPages = Math.ceil(total / limit);
     return {
       issues: items,
-      pagination: { page, limit, total, totalPages: Math.ceil(total / limit), hasNextPage: page * limit < total, hasPreviousPage: page > 1 },
+      pagination: {
+        page, limit, total, totalPages,
+        hasNextPage: page < totalPages,
+        hasPreviousPage: page > 1 && total > 0,
+        nextPage: page < totalPages ? page + 1 : null,
+        previousPage: page > 1 && total > 0 ? page - 1 : null,
+      },
     };
   };
 
