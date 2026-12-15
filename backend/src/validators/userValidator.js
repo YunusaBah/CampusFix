@@ -1,5 +1,5 @@
 import { z } from "zod";
-const objectId = z.string().regex(/^[a-f\\d]{24}$/i, "A valid user identifier is required");
+const objectId = z.string().regex(/^[a-f\d]{24}$/i, "A valid user identifier is required");
 const passwordSchema = z.string().min(8, "Password must contain at least 8 characters")
   .max(72, "Password must not exceed 72 characters")
   .refine((value) => Buffer.byteLength(value, "utf8") <= 72, {
