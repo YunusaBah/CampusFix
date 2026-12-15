@@ -6,7 +6,9 @@ const TOKEN_KEY = 'campusfix_access_token'
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
-  const [loading, setLoading] = useState(true)
+  // Derive the initial loading state from persisted authentication instead of
+  // setting state synchronously inside the session-restoration effect.
+  const [loading, setLoading] = useState(() => Boolean(localStorage.getItem(TOKEN_KEY)))
 
   const clearSession = useCallback(() => {
     localStorage.removeItem(TOKEN_KEY)
@@ -16,14 +18,14 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     let active = true
     const token = localStorage.getItem(TOKEN_KEY)
-    if (!token) {
-      setLoading(false)
-      return () => { active = false }
-    }
+
+    if (!token) return () => { active = false }
+
     api.get('/auth/me')
       .then(({ data }) => { if (active) setUser(data.data.user) })
       .catch(() => { if (active) clearSession() })
       .finally(() => { if (active) setLoading(false) })
+
     return () => { active = false }
   }, [clearSession])
 

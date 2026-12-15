@@ -14,20 +14,27 @@ const schema = z.object({
   phone: z.string().trim().max(25, 'Phone number is too long').optional(),
   password: z.string().min(8, 'Use at least 8 characters').max(72, 'Password is too long'),
   confirmPassword: z.string(),
-}).refine((values) => values.password === values.confirmPassword, { path: ['confirmPassword'], message: 'Passwords do not match' })
+}).refine((values) => values.password === values.confirmPassword, {
+  path: ['confirmPassword'],
+  message: 'Passwords do not match',
+}).transform(({ confirmPassword, ...accountDetails }) => accountDetails)
 
 export default function RegisterPage() {
   const { register: createAccount, user } = useAuth()
   const navigate = useNavigate()
   const [submitting, setSubmitting] = useState(false)
-  const { register, handleSubmit, formState: { errors } } = useForm({ resolver: zodResolver(schema), defaultValues: { name: '', email: '', phone: '', password: '', confirmPassword: '' } })
+  const { register, handleSubmit, formState: { errors } } = useForm({
+    resolver: zodResolver(schema),
+    defaultValues: { name: '', email: '', phone: '', password: '', confirmPassword: '' },
+  })
 
   if (user) return <Navigate to="/app" replace />
 
-  const onSubmit = async ({ confirmPassword, ...values }) => {
+  const onSubmit = async (accountDetails) => {
     setSubmitting(true)
     try {
-      await createAccount(values)
+      // The Zod transform removes the confirmation field before the API call.
+      await createAccount(accountDetails)
       toast.success('Your student account has been created.')
       navigate('/app', { replace: true })
     } catch (error) {
