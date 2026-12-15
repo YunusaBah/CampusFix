@@ -7,6 +7,8 @@ import DashboardPage from './pages/DashboardPage.jsx'
 import IssuesPage from './pages/IssuesPage.jsx'
 import IssueFormPage from './pages/IssueFormPage.jsx'
 import IssueDetailPage from './pages/IssueDetailPage.jsx'
+import UsersPage from './pages/UsersPage.jsx'
+import CategoriesPage from './pages/CategoriesPage.jsx'
 import DashboardLayout from './components/DashboardLayout.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 import './App.css'
@@ -28,6 +30,8 @@ function AppRoutes() {
       <Route path="issues/new" element={<IssueFormPage />} />
       <Route path="issues/:id" element={<IssueDetailPage />} />
       <Route path="issues/:id/edit" element={<IssueFormPage />} />
+      <Route path="users" element={<ProtectedRoute allowedRoles={['admin']}><UsersPage /></ProtectedRoute>} />
+      <Route path="categories" element={<ProtectedRoute allowedRoles={['admin']}><CategoriesPage /></ProtectedRoute>} />
     </Route>
     <Route path="*" element={<Navigate to="/" replace />} />
   </Routes>
