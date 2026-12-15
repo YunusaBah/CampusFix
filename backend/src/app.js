@@ -12,8 +12,13 @@ import commentRoutes from "./routes/commentRoutes.js";
 import dashboardRoutes from "./routes/dashboardRoutes.js";
 import notFoundMiddleware from "./middleware/notFoundMiddleware.js";
 import errorMiddleware from "./middleware/errorMiddleware.js";
+import apiRateLimit from "./middleware/apiRateLimit.js";
 
 const app = express();
+// Render terminates public traffic at one trusted reverse-proxy hop. In local
+// development and tests, ignore forwarded headers supplied by direct clients.
+app.set("trust proxy", env.NODE_ENV === "production" ? 1 : false);
+app.disable("x-powered-by");
 app.use(helmet());
 app.use(cors({
   origin: env.CLIENT_URL,
@@ -21,8 +26,12 @@ app.use(cors({
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"],
 }));
+// Apply a per-client API budget before parsing request bodies. Health probes
+// are skipped by the limiter so hosting platforms can always check liveness.
+app.use("/api/v1", apiRateLimit);
 app.use(express.json({ limit: "1mb" }));
-app.use(express.urlencoded({ extended: true, limit: "1mb" }));
+// No API endpoint needs deeply nested URL-encoded form data.
+app.use(express.urlencoded({ extended: false, limit: "16kb" }));
 app.use(cookieParser());
 // Health checks are public for hosting-platform availability probes.
 app.use("/api/v1/health", healthRoutes);

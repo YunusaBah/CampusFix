@@ -36,7 +36,7 @@ const errorMiddleware = (error, req, res, next) => {
 
   // Convert raw image-body limit failures into a stable client error.
   if (error?.type === "entity.too.large") {
-    normalizedError = new AppError("Image exceeds the 5 MB upload limit", 413, "PAYLOAD_TOO_LARGE");
+    normalizedError = new AppError("Request payload exceeds the permitted size limit", 413, "PAYLOAD_TOO_LARGE");
   }
 
   // CORS rejects an origin that is not permitted by the configured policy.
