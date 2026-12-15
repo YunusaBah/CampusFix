@@ -36,7 +36,6 @@ const issueSchema = new mongoose.Schema(
       trim: true,
       uppercase: true,
       immutable: true,
-      unique: true,
       required: true,
     },
     title: {
@@ -102,7 +101,7 @@ const issueSchema = new mongoose.Schema(
 issueSchema.pre("validate", function generateTicketNumber() {
   if (!this.ticketNumber && this._id) {
     const year = this._id.getTimestamp().getFullYear();
-    this.ticketNumber = \`CF-\${year}-\${this._id.toString().slice(-8).toUpperCase()}\`;
+    this.ticketNumber = \`CF-\${year}-\${this._id.toString().slice(-12).toUpperCase()}\`;
   }
 });
 

@@ -66,7 +66,7 @@ test("status history records who changed the status and when", async () => {
 test("issue receives an immutable human-readable ticket number", async () => {
   const issue = new Issue(validIssue());
   await issue.validate();
-  assert.match(issue.ticketNumber, /^CF-\d{4}-[A-F0-9]{8}$/);
+  assert.match(issue.ticketNumber, /^CF-\d{4}-[A-F0-9]{12}$/);
   const original = issue.ticketNumber;
   issue.ticketNumber = "CF-2099-CHANGED";
   await issue.validate();
