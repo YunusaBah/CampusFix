@@ -111,7 +111,7 @@ before(async () => {
     return issue;
   });
 
-  replace(Issue, "findById", async (id) => issueRecords.get(String(id)) ?? null);
+  replace(Issue, "findById", (id) => issueRecords.get(String(id)) ?? null);
 
   ({ server, baseUrl } = await startServer());
 });
