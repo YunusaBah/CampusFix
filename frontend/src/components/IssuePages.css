@@ -72,3 +72,23 @@
 .admin-action-form .btn { min-height: 39px; font-size: 10px; white-space: nowrap; }
 @media(max-width: 850px) { .admin-action-fields { grid-template-columns: 1fr 1fr; } .admin-action-fields .btn { grid-column: 1/-1; } }
 @media(max-width: 520px) { .admin-action-fields { grid-template-columns: 1fr; } .admin-action-fields .btn { grid-column: auto; } }
+
+
+/* Maintenance staff issue actions and assignment instructions */
+.maintenance-workflow-panel { border-left-color: #4772aa; }
+.maintenance-workflow-panel .admin-action-title i { color: #4772aa; }
+.maintenance-assignment-note { margin: 0 0 17px; padding: 13px 14px; border: 1px solid #dce8f7; border-radius: 8px; background: #f3f7fd; }
+.maintenance-assignment-note strong { color: #365f91; font-size: 10px; }
+.maintenance-assignment-note p { margin: 7px 0 0; color: #596b82; font-size: 11px; line-height: 1.6; white-space: pre-wrap; }
+.maintenance-action-fields { grid-template-columns: minmax(190px,.8fr) minmax(220px,1.4fr) auto; }
+@media(max-width: 850px) { .maintenance-action-fields { grid-template-columns: 1fr 1fr; } }
+@media(max-width: 520px) { .maintenance-action-fields { grid-template-columns: 1fr; } }
+
+/* Maintenance dashboard workflow guide */
+.maintenance-guidance-panel { border-top: 3px solid #4772aa; }
+.maintenance-guidance-steps { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
+.maintenance-guidance-steps > div { min-height: 125px; padding: 15px; border: 1px solid #eee9e1; border-radius: 9px; background: #fffefa; }
+.maintenance-guidance-steps > div > span { display: inline-grid; width: 25px; height: 25px; place-items: center; margin-bottom: 10px; border-radius: 7px; background: #eaf2ff; color: #4772aa; font-size: 9px; font-weight: 850; }
+.maintenance-guidance-steps strong { display: block; color: #39352f; font-size: 11px; }
+.maintenance-guidance-steps p { margin: 6px 0 0; color: #89837a; font-size: 9px; line-height: 1.6; }
+@media(max-width: 760px) { .maintenance-guidance-steps { grid-template-columns: 1fr; } .maintenance-guidance-steps > div { min-height: 0; } }
