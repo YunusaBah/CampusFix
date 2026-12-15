@@ -4,7 +4,7 @@ CampusFix is a campus issue reporting and resolution platform being developed fo
 
 The goal is to give students a structured way to report campus maintenance problems, let administrators review and assign reports, and let maintenance staff record progress and resolution. Each issue has a trackable ticket number and an auditable workflow.
 
-> **Current development status (15 December 2026):** The backend API and automated test suite are implemented through Component 15. The React directory currently contains the Vite starter screen; the application frontend, live hosting, final screenshots and final PDF submission report are still pending. Do not treat the starter screen as the finished CampusFix interface.
+> **Current development status (15 December 2026):** The backend API and automated test suite are implemented through Component 15. Component 16 documentation and Component 17 hosting configuration are prepared. The React directory still contains the Vite starter screen; the application frontend, live hosting, final screenshots and final PDF submission report are still pending. Repository configuration does not mean the application has been deployed or verified online.
 
 ## Project requirements and stack
 
@@ -25,8 +25,8 @@ The goal is to give students a structured way to report campus maintenance probl
 | Notifications | React Hot Toast |
 | Charts | Recharts |
 | Image storage | Cloudinary |
-| Planned frontend hosting | Netlify |
-| Planned backend hosting | Render |
+| Frontend hosting | Netlify (configuration prepared) |
+| Backend hosting | Render (Blueprint prepared) |
 | CI | GitHub Actions |
 
 ## Main user roles
@@ -68,8 +68,11 @@ CampusFix/
 ├── docs/
 │   ├── API_REFERENCE.md
 │   ├── ARCHITECTURE.md
+│   ├── DEPLOYMENT.md
 │   ├── PROJECT_REPORT.md
 │   └── SCREENSHOTS.md
+├── netlify.toml
+├── render.yaml
 └── README.md
 ```
 
@@ -126,10 +129,20 @@ npm run dev
 
 Set `VITE_API_URL` to the backend API base URL (local default: `http://localhost:5000/api/v1`). Only public configuration belongs in `VITE_*` variables. Never put database, JWT signing, or Cloudinary secret credentials in the frontend.
 
+## Hosting configuration
+
+The repository contains:
+- `netlify.toml` for the Netlify frontend build, publish directory and SPA route fallback.
+- `render.yaml` for the Render Node web service, backend root directory, start command, health check and environment-variable declarations.
+- [Deployment runbook](docs/DEPLOYMENT.md) with platform setup, secret ownership, Atlas network-access guidance and production verification checklist.
+
+These files prepare the hosting configuration only. Create the services, supply private environment values in the provider dashboards, and complete the real end-to-end verification before publishing live URLs.
+
 ## Documentation
 
 - [REST API reference](docs/API_REFERENCE.md)
 - [System architecture and database design](docs/ARCHITECTURE.md)
+- [Deployment runbook](docs/DEPLOYMENT.md)
 - [Project report source / submission draft](docs/PROJECT_REPORT.md)
 - [Screenshot capture checklist](docs/SCREENSHOTS.md)
 - [Backend development notes](backend/README.md)
@@ -156,4 +169,4 @@ This is a two-person group project. Add the confirmed names and student details 
 - GitHub repository: https://github.com/YunusaBah/CampusFix
 - Live frontend URL: **Pending deployment**
 - Live API URL: **Pending deployment**
-- Final PDF report: **Pending final screenshots and deployment evidence**
+- Final PDF report: **Pending frontend screenshots and deployment verification**

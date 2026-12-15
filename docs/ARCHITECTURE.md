@@ -2,7 +2,7 @@
 
 ## 1. System overview
 
-CampusFix is a role-based campus issue reporting and resolution system. A student reports a problem with a title, description, category, location and priority. The report receives a unique ticket number. An administrator reviews the report and can assign it to an active maintenance account. Assigned maintenance staff update progress and record the outcome. The application retains status, assignment, resolution and rejection audit information.
+CampusFix is a role-based campus issue reporting and resolution system. A student reports a problem with a title, description, category, location and priority. The report receives a unique ticket number. An administrator reviews the report and can assign work to an active maintenance account. Assigned maintenance staff update progress and record the outcome. The application retains status, assignment, resolution and rejection audit information.
 
 ## 2. High-level architecture
 
@@ -16,11 +16,11 @@ flowchart LR
     SVC --> ODM[Mongoose]
     ODM --> DB[(MongoDB Atlas)]
     SVC -->|Signed server-side asset operations| IMG[Cloudinary]
-    API -->|Health checks| HOST[Render - planned]
-    FE -->|Static site - planned| NET[Netlify - planned]
+    API -->|Health checks| HOST[Render - configured, deployment pending]
+    FE -->|Static site - configured| NET[Netlify - deployment pending]
 ```
 
-The frontend and backend communicate over the versioned REST API. MongoDB Atlas stores application records. Cloudinary stores issue image assets; the API keeps the Cloudinary asset URL and public identifier in the issue record. The hosting targets shown are the planned deployment architecture, not evidence that deployment has already been completed.
+The frontend and backend communicate over the versioned REST API. MongoDB Atlas stores application records. Cloudinary stores issue image assets; the API keeps the Cloudinary asset URL and public identifier in the issue record. The repository contains hosting configuration for the planned platforms, but public service creation and end-to-end verification are still pending.
 
 ## 3. Backend layered design
 
@@ -165,13 +165,13 @@ Issue lists support bounded pagination, status/priority/category filters, date r
 - Cloudinary credentials are server-side only; uploaded image signatures are checked and file size/type are restricted.
 - The default rate-limit store is in-memory and must be replaced with a shared store if the API is horizontally scaled.
 
-## 9. Deployment architecture (planned)
+## 9. Deployment configuration and target architecture
 
-| Component | Target | Configuration required |
-| --- | --- | --- |
-| React frontend | Netlify | Build command, publish directory, SPA routing fallback, `VITE_API_URL` |
-| Express backend | Render | Node service, root directory `backend`, start command `npm start`, environment variables, health check |
-| Database | MongoDB Atlas | Production database, least-privilege DB user, network access restricted to required hosts |
-| Image storage | Cloudinary | Cloud name, API key and API secret configured on backend only |
+| Component | Platform | Repository configuration | Required production settings |
+| --- | --- | --- | --- |
+| React frontend | Netlify | Root `netlify.toml`: base `frontend`, build `npm ci && npm run build`, publish `dist`, SPA fallback | `VITE_API_URL` set to the Render API base URL ending in `/api/v1` |
+| Express backend | Render | Root `render.yaml`: root directory `backend`, build `npm ci`, start `npm start`, readiness check | `MONGODB_URI`, `JWT_SECRET`, exact Netlify `CLIENT_URL`; optional all-or-none Cloudinary settings |
+| Database | MongoDB Atlas | External managed database | Dedicated least-privilege database user and restricted network access |
+| Image storage | Cloudinary | External managed asset provider | Cloud name, API key and API secret configured on backend only |
 
-Deployment URLs and production verification must be added after the deployment component is complete.
+The hosting configuration is committed, but the services have not yet been created or verified. Follow [DEPLOYMENT.md](DEPLOYMENT.md) for setup and production smoke tests. Do not describe the application as live until frontend implementation and end-to-end production verification are complete.
