@@ -1,0 +1,30 @@
+/* Administrator account and category management screens. */
+.management-form-panel .form-label{display:block;margin-bottom:13px;color:#4b463e;font-size:11px;font-weight:750}
+.management-form-panel .form-control,.management-form-panel .form-select{margin-top:6px;border-color:#e8e2d8;border-radius:7px;font-size:12px}
+.management-form-panel .form-control:focus,.management-form-panel .form-select:focus{border-color:#e87516;box-shadow:0 0 0 .2rem rgba(232,117,22,.12)}
+.management-form-panel small{display:block;margin-top:5px;font-size:9px;font-weight:400}
+.management-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 14px}
+.management-form-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:15px;padding-top:14px;border-top:1px solid #f0ede7}
+.management-form-actions .btn{font-size:11px}
+.management-list-panel{min-width:0}
+.management-filters{display:grid;grid-template-columns:minmax(180px,1fr) 160px 150px 150px;gap:9px;margin-bottom:17px}
+.management-filters .form-control,.management-filters .form-select{min-height:39px;font-size:11px}
+.management-user-name{display:block;color:#37332d;font-size:11px}
+.role-chip,.account-status{display:inline-flex;padding:5px 8px;border-radius:20px;font-size:9px;font-weight:750;text-transform:capitalize}
+.role-student{background:#eaf2ff;color:#4772aa}.role-maintenance{background:#e7f5ec;color:#34845a}.role-admin{background:#fff0df;color:#a64d0d}
+.account-active{background:#e7f5ec;color:#34845a}.account-inactive{background:#fff0ed;color:#b34d3c}
+.management-category-grid{display:grid;grid-template-columns:minmax(270px,.75fr) minmax(0,1.25fr);align-items:start;gap:17px}
+.management-category-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+.management-category-fields .form-control-color{width:100%;max-width:100%;height:38px}
+.category-filters{grid-template-columns:minmax(150px,1fr) 130px 140px}
+.category-directory{display:grid;gap:2px}
+.category-row{display:flex;align-items:center;gap:11px;padding:12px 0;border-top:1px solid #f0ede7}
+.category-color{width:36px;height:36px;display:grid;place-items:center;flex:0 0 auto;border-radius:9px;color:white}
+.category-copy{display:flex;min-width:0;flex:1;flex-direction:column;gap:4px}
+.category-copy strong{color:#38342e;font-size:11px}
+.category-copy span{overflow:hidden;color:#999187;font-size:9px;text-overflow:ellipsis;white-space:nowrap}
+.category-actions{display:flex;gap:5px}
+.category-actions .btn{width:30px;height:30px;padding:0}
+@media(max-width:1050px){.management-category-grid{grid-template-columns:1fr}.management-category-grid>.management-form-panel{max-width:none}}
+@media(max-width:760px){.management-filters{grid-template-columns:1fr 1fr}.management-filters>.form-control{grid-column:1/-1}.category-filters{grid-template-columns:1fr 1fr}.category-filters>.form-control{grid-column:1/-1}}
+@media(max-width:480px){.management-form-grid{grid-template-columns:1fr}.management-filters,.category-filters{grid-template-columns:1fr}.management-filters>.form-control,.category-filters>.form-control{grid-column:auto}.category-row{gap:7px}.category-copy span{max-width:150px}}

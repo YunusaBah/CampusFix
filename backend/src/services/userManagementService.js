@@ -31,6 +31,8 @@ export const createUserManagementService = ({ userModel = User } = {}) => {
       totalPages: Math.ceil(total / filters.limit),
       hasNextPage: filters.page * filters.limit < total,
       hasPreviousPage: filters.page > 1,
+      nextPage: filters.page * filters.limit < total ? filters.page + 1 : null,
+      previousPage: filters.page > 1 ? filters.page - 1 : null,
     }};
   };
   const getById = async (userId) => {
@@ -38,6 +40,19 @@ export const createUserManagementService = ({ userModel = User } = {}) => {
       throw new AppError("The supplied user identifier is invalid", 400, "INVALID_IDENTIFIER");
     return ensureFound(await userModel.findById(userId)
       .select("name email phone role isActive createdAt updatedAt"));
+  };
+  // Only a fixed maintenance role can be created here; admins cannot use this
+  // endpoint to create additional privileged administrator accounts.
+  const createMaintenance = async (input) => {
+    const user = await userModel.create({
+      name: input.name,
+      email: input.email,
+      password: input.password,
+      phone: input.phone || null,
+      role: "maintenance",
+      isActive: true,
+    });
+    return getById(user._id);
   };
   const update = async (userId, input, actor) => {
     if (!mongoose.isValidObjectId(userId))
@@ -57,7 +72,7 @@ export const createUserManagementService = ({ userModel = User } = {}) => {
     await user.save();
     return user;
   };
-  return Object.freeze({ list, getById, update });
+  return Object.freeze({ list, getById, createMaintenance, update });
 };
 const userManagementService = createUserManagementService();
 export default userManagementService;

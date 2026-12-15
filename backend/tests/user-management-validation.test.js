@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { updateManagedUserSchema, userParamsSchema, userQuerySchema } from "../src/validators/userValidator.js";
+import { createMaintenanceUserSchema, updateManagedUserSchema, userParamsSchema, userQuerySchema } from "../src/validators/userValidator.js";
 test("user update accepts only allow-listed account fields", () => {
   assert.equal(updateManagedUserSchema.safeParse({ name: "Updated Name", phone: "+220 1234567", role: "maintenance", isActive: false }).success, true);
 });
@@ -21,4 +21,18 @@ test("user query applies safe pagination defaults and limits", () => {
 test("user identifiers must be MongoDB ObjectIds", () => {
   assert.equal(userParamsSchema.safeParse({ id: "507f1f77bcf86cd799439011" }).success, true);
   assert.equal(userParamsSchema.safeParse({ id: "not-an-id" }).success, false);
+});
+
+test("maintenance account creation requires valid identity and a bcrypt-compatible password", () => {
+  const valid = { name: "Maintenance Staff", email: "STAFF@UTG.EDU.GM", password: "StrongPass123", phone: "+220 1234567" };
+  const parsed = createMaintenanceUserSchema.safeParse(valid);
+  assert.equal(parsed.success, true);
+  assert.equal(parsed.data.email, "staff@utg.edu.gm");
+  for (const payload of [
+    { ...valid, password: "short" },
+    { ...valid, password: "a".repeat(73) },
+    { ...valid, role: "admin" },
+    { ...valid, isActive: false },
+    { ...valid, extra: true },
+  ]) assert.equal(createMaintenanceUserSchema.safeParse(payload).success, false);
 });

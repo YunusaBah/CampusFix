@@ -33,3 +33,14 @@ test("user-management writes require authentication before validation", async ()
   assert.equal(response.status, 401);
   assert.equal(body.code, "AUTHENTICATION_REQUIRED");
 });
+
+test("maintenance account provisioning requires an authenticated administrator", async () => {
+  const response = await fetch(baseUrl + "/api/v1/users/maintenance", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name: "Staff Member", email: "staff@example.com", password: "StrongPass123" }),
+  });
+  const body = await response.json();
+  assert.equal(response.status, 401);
+  assert.equal(body.code, "AUTHENTICATION_REQUIRED");
+});
