@@ -12,7 +12,7 @@ export default function CategoriesPage() {
   const [loading,setLoading]=useState(true)
   const [saving,setSaving]=useState(false)
   const load=useCallback(async()=>{try{setCategories(await listCategories(filters))}catch(error){toast.error(getApiError(error))}finally{setLoading(false)}},[filters])
-  useEffect(()=>{load()},[load])
+  useEffect(()=>{const task=window.setTimeout(()=>{void load()},0);return()=>window.clearTimeout(task)},[load])
   const changeFilters=(next)=>{setLoading(true);setFilters(next)}
   const submit=async(event)=>{event.preventDefault();if(form.name.trim().length<2)return toast.error('Category name must contain at least 2 characters');setSaving(true);try{const payload={...form,sortOrder:Number(form.sortOrder)};if(editing)await updateCategory(editing._id,payload);else await createCategory(payload);toast.success(editing?'Category updated':'Category created');setForm(empty);setEditing(null);await load()}catch(error){toast.error(getApiError(error))}finally{setSaving(false)}}
   const edit=(category)=>{setEditing(category);setForm({name:category.name,description:category.description||'',color:category.color||'#64748b',icon:category.icon||'tag',sortOrder:category.sortOrder||0})}
