@@ -17,14 +17,22 @@ export default function IssueDetailPage() {
   const [sending, setSending] = useState(false)
 
   const load = useCallback(async () => {
-    try {
-      const [record, conversation] = await Promise.all([getIssue(id), listComments(id)])
+    const [record, conversation] = await Promise.all([getIssue(id), listComments(id)])
+    setIssue(record)
+    setComments(conversation)
+  }, [id])
+
+  useEffect(() => {
+    let active = true
+    Promise.all([getIssue(id), listComments(id)]).then(([record, conversation]) => {
+      if (!active) return
       setIssue(record)
       setComments(conversation)
-    } catch (error) { toast.error(getApiError(error)); navigate('/app/issues', { replace: true }) }
-    finally { setLoading(false) }
+    }).catch((error) => {
+      if (active) { toast.error(getApiError(error)); navigate('/app/issues', { replace: true }) }
+    }).finally(() => { if (active) setLoading(false) })
+    return () => { active = false }
   }, [id, navigate])
-  useEffect(() => { load() }, [load])
 
   const sendComment = async (event) => {
     event.preventDefault()
@@ -51,6 +59,6 @@ export default function IssueDetailPage() {
         {comments.length ? <div className="comment-list">{comments.map((comment) => <article className="comment-item" key={comment._id}><div className="comment-avatar">{(comment.author?.name || 'U').charAt(0).toUpperCase()}</div><div><div className="comment-meta"><strong>{comment.author?.name || 'CampusFix user'}</strong><span>{comment.author?.role || 'user'} · {new Date(comment.createdAt).toLocaleString()}</span></div><p>{comment.body}</p></div></article>)}</div> : <p className="text-muted small py-3">No messages yet. Add a message if you need to clarify something.</p>}
         <form className="comment-form" onSubmit={sendComment}><label className="form-label" htmlFor="comment-body">Add a message</label><textarea id="comment-body" className="form-control" rows="3" maxLength="2000" value={body} onChange={(event) => setBody(event.target.value)} placeholder="Write a question or provide more information…" /><button className="btn btn-campus mt-2" disabled={sending || body.trim().length < 2}>{sending ? 'Sending…' : 'Send message'} <i className="bi bi-send ms-1" /></button></form>
       </section>
-    </div><aside className="dashboard-panel issue-timeline"><h2>Progress history</h2><p>Changes recorded for this report</p><div className="timeline-list">{history.map((item, index) => <div className="timeline-item" key={(item._id || item.status) + '-' + index}><span className="timeline-dot" /><div><strong>{item.status.replaceAll('_', ' ')}</strong><small>{new Date(item.changedAt || item.createdAt || issue.updatedAt).toLocaleString()}</small>{item.note && <p>{item.note}</p>}</div></div>)}</div></aside></div>
+    </div><aside className="dashboard-panel issue-timeline"><h2>Progress history</h2><p>Changes recorded for this report</p><div className="timeline-list">{history.map((item, index) => <div className="timeline-item" key={(item._id || item.status) + '-' + index}><span className="timeline-dot" /><div><strong>{item.status.replaceAll('_', ' ')}</strong><small>{new Date(item.changedAt || issue.updatedAt).toLocaleString()}</small>{item.note && <p>{item.note}</p>}</div></div>)}</div></aside></div>
   </>
 }

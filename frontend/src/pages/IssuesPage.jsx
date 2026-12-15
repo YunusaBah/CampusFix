@@ -27,8 +27,21 @@ export default function IssuesPage() {
     finally { setLoading(false) }
   }, [filters])
 
-  useEffect(() => { load() }, [load])
-  const changeFilter = (key, value) => setFilters((current) => ({ ...current, [key]: value, page: 1 }))
+  useEffect(() => {
+    let active = true
+    const params = Object.fromEntries(Object.entries(filters).filter(([, value]) => value !== ''))
+    listIssues(params).then((result) => {
+      if (!active) return
+      setIssues(result.issues)
+      setPagination(result.pagination)
+    }).catch((error) => { if (active) toast.error(getApiError(error)) }).finally(() => { if (active) setLoading(false) })
+    return () => { active = false }
+  }, [filters])
+
+  const changeFilter = (key, value) => {
+    setLoading(true)
+    setFilters((current) => ({ ...current, [key]: value, page: 1 }))
+  }
   const remove = async (issue) => {
     if (!window.confirm('Delete report ' + issue.ticketNumber + '? This cannot be undone.')) return
     try { await deleteIssue(issue._id); toast.success('Report deleted'); load() }
@@ -46,7 +59,7 @@ export default function IssuesPage() {
       </div>
       {loading ? <div className="issue-state"><span className="spinner-border spinner-border-sm text-warning me-2" />Loading reports…</div> : issues.length === 0 ? <div className="issue-state issue-empty"><i className="bi bi-clipboard2-x" /><h3>No reports found</h3><p>Try changing your filters or submit your first campus issue.</p><Link to="/app/issues/new" className="btn btn-campus">Report an issue</Link></div> :
         <div className="table-responsive"><table className="table align-middle issue-table"><thead><tr><th>Report</th><th>Category</th><th>Priority</th><th>Status</th><th>Submitted</th><th /></tr></thead><tbody>{issues.map((issue) => <tr key={issue._id}><td><Link className="issue-title-link" to={'/app/issues/' + issue._id}>{issue.title}</Link><small>{issue.ticketNumber} · {issue.location}</small></td><td>{issue.category?.name || '—'}</td><td><span className={'priority-chip priority-' + issue.priority}>{issue.priority}</span></td><td><StatusBadge status={issue.status} /></td><td>{new Date(issue.createdAt).toLocaleDateString()}</td><td className="text-end text-nowrap"><Link className="btn btn-sm btn-light" aria-label="View report" to={'/app/issues/' + issue._id}><i className="bi bi-arrow-up-right" /></Link>{issue.status === 'pending' && <button className="btn btn-sm btn-light text-danger ms-1" aria-label="Delete report" onClick={() => remove(issue)}><i className="bi bi-trash" /></button>}</td></tr>)}</tbody></table></div>}
-      {!loading && pagination.total > 0 && <div className="issue-pagination"><span>Showing page {pagination.page} of {Math.max(pagination.totalPages, 1)} · {pagination.total} reports</span><div><button className="btn btn-sm btn-outline-secondary me-2" disabled={!pagination.hasPreviousPage} onClick={() => { const next = { ...filters, page: pagination.previousPage }; setFilters(next); load(next) }}>Previous</button><button className="btn btn-sm btn-outline-secondary" disabled={!pagination.hasNextPage} onClick={() => { const next = { ...filters, page: pagination.nextPage }; setFilters(next); load(next) }}>Next</button></div></div>}
+      {!loading && pagination.total > 0 && <div className="issue-pagination"><span>Showing page {pagination.page} of {Math.max(pagination.totalPages, 1)} · {pagination.total} reports</span><div><button className="btn btn-sm btn-outline-secondary me-2" disabled={!pagination.hasPreviousPage} onClick={() => changeFilter('page', pagination.previousPage)}>Previous</button><button className="btn btn-sm btn-outline-secondary" disabled={!pagination.hasNextPage} onClick={() => changeFilter('page', pagination.nextPage)}>Next</button></div></div>}
     </section>
   </>
 }
