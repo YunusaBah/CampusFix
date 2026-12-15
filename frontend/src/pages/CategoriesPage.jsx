@@ -11,12 +11,12 @@ export default function CategoriesPage() {
   const [editing,setEditing]=useState(null)
   const [loading,setLoading]=useState(true)
   const [saving,setSaving]=useState(false)
-  const load=useCallback(async()=>{setLoading(true);try{setCategories(await listManagedCategories(filters))}catch(error){toast.error(getApiError(error))}finally{setLoading(false)}},[filters])
+  const load=useCallback(async()=>{try{setCategories(await listManagedCategories(filters))}catch(error){toast.error(getApiError(error))}finally{setLoading(false)}},[filters])
   useEffect(()=>{load()},[load])
-  const changeFilter=(key,value)=>setFilters(current=>({...current,[key]:value}))
-  const submit=async(event)=>{event.preventDefault();setSaving(true);try{if(editing)await updateCategory(editing._id,form);else await createCategory({...form,sortOrder:Number(form.sortOrder)});toast.success(editing?'Category updated':'Category created');setForm(blank);setEditing(null);await load()}catch(error){toast.error(getApiError(error))}finally{setSaving(false)}}
+  const changeFilter=(key,value)=>{setLoading(true);setFilters(current=>({...current,[key]:value}))}
+  const submit=async(event)=>{event.preventDefault();setSaving(true);try{if(editing)await updateCategory(editing._id,form);else await createCategory({...form,sortOrder:Number(form.sortOrder)});toast.success(editing?'Category updated':'Category created');setForm(blank);setEditing(null);setLoading(true);await load()}catch(error){toast.error(getApiError(error))}finally{setSaving(false)}}
   const edit=(category)=>{setEditing(category);setForm({name:category.name,description:category.description||'',color:category.color||'#e87516',icon:category.icon||'tag',sortOrder:category.sortOrder||0,isActive:category.isActive})}
-  const deactivate=async(category)=>{if(!window.confirm('Deactivate category “'+category.name+'”? Existing reports will keep their category.'))return;try{await deactivateCategory(category._id);toast.success('Category deactivated');await load()}catch(error){toast.error(getApiError(error))}}
+  const deactivate=async(category)=>{if(!window.confirm('Deactivate category “'+category.name+'”? Existing reports will keep their category.'))return;try{await deactivateCategory(category._id);toast.success('Category deactivated');setLoading(true);await load()}catch(error){toast.error(getApiError(error))}}
   const cancel=()=>{setEditing(null);setForm(blank)}
   return <>
     <div className="dashboard-heading"><div><span className="dashboard-eyebrow">ADMINISTRATION</span><h1>Issue categories</h1><p>Organise the types of campus problems students can report.</p></div><span className="dashboard-date"><i className="bi bi-tags" /> {categories.length} categories</span></div>
