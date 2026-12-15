@@ -58,3 +58,17 @@
 @media(max-width: 950px) { .issue-detail-grid { grid-template-columns: 1fr; } .issue-timeline { order: -1; } .timeline-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); border-left: 0; gap: 8px; } .timeline-item { padding: 10px; border: 1px solid #f0ede7; border-radius: 7px; } .timeline-dot { display: none; } }
 @media(max-width: 760px) { .issue-filters { grid-template-columns: 1fr 1fr; } .issue-search { grid-column: 1/-1; } .issue-facts { grid-template-columns: 1fr 1fr; } .issue-list-panel, .issue-form-panel, .issue-detail-card, .issue-comments, .issue-timeline { padding: 15px; } }
 @media(max-width: 480px) { .issue-filters { grid-template-columns: 1fr; } .issue-search { grid-column: auto; } .issue-pagination { align-items: flex-start; flex-direction: column; } .timeline-list { grid-template-columns: 1fr; } }
+
+
+/* Administrator issue workflow controls */
+.admin-workflow-panel { border-left: 3px solid #e87516; }
+.admin-action-form + .admin-action-form { margin-top: 20px; padding-top: 18px; border-top: 1px solid #f0ede7; }
+.admin-action-title { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; color: #39352f; font-size: 11px; font-weight: 800; }
+.admin-action-title i { color: #b65a15; font-size: 15px; }
+.admin-action-fields { display: grid; grid-template-columns: minmax(170px,1fr) minmax(180px,1.2fr) auto; align-items: start; gap: 9px; }
+.admin-action-fields .form-control, .admin-action-fields .form-select { min-height: 39px; border-color: #e8e2d8; border-radius: 7px; font-size: 11px; }
+.admin-action-fields .form-control:focus, .admin-action-fields .form-select:focus { border-color: #e87516; box-shadow: 0 0 0 .2rem rgba(232,117,22,.12); }
+.admin-action-form > small { display: block; margin-top: 8px; }
+.admin-action-form .btn { min-height: 39px; font-size: 10px; white-space: nowrap; }
+@media(max-width: 850px) { .admin-action-fields { grid-template-columns: 1fr 1fr; } .admin-action-fields .btn { grid-column: 1/-1; } }
+@media(max-width: 520px) { .admin-action-fields { grid-template-columns: 1fr; } .admin-action-fields .btn { grid-column: auto; } }

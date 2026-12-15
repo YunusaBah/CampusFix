@@ -33,3 +33,18 @@ export async function addComment(issueId, body) {
   const { data } = await api.post('/issues/' + issueId + '/comments', { body })
   return data.data.comment
 }
+
+// Administrative issue operations. The API independently verifies the
+// administrator role, target staff account and allowed workflow transition.
+export async function getAssignmentWorkload() {
+  const { data } = await api.get('/issues/assignment-workload')
+  return data.data.staff
+}
+export async function assignIssue(id, assignedTo, note = '') {
+  const { data } = await api.patch('/issues/' + id + '/assign', { assignedTo, note })
+  return data.data.issue
+}
+export async function updateIssueStatus(id, status, note = '') {
+  const { data } = await api.patch('/issues/' + id + '/status', { status, note })
+  return data.data.issue
+}

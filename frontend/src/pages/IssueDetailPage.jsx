@@ -3,15 +3,31 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { useAuth } from '../context/AuthContext.jsx'
 import { getApiError } from '../services/api.js'
-import { addComment, getIssue, listComments } from '../services/issueService.js'
+import { addComment, assignIssue, getAssignmentWorkload, getIssue, listComments, updateIssueStatus } from '../services/issueService.js'
 import { StatusBadge } from './IssuesPage.jsx'
+
+const nextStatuses = {
+  pending: [{ value: 'under_review', label: 'Move to under review' }, { value: 'rejected', label: 'Reject report' }],
+  under_review: [{ value: 'rejected', label: 'Reject report' }],
+  assigned: [{ value: 'in_progress', label: 'Mark in progress' }, { value: 'under_review', label: 'Return to review' }],
+  in_progress: [{ value: 'resolved', label: 'Mark resolved' }],
+  resolved: [],
+  rejected: [],
+}
 
 export default function IssueDetailPage() {
   const { id } = useParams()
   const { user } = useAuth()
   const navigate = useNavigate()
+  const isAdmin = user?.role === 'admin'
   const [issue, setIssue] = useState(null)
   const [comments, setComments] = useState([])
+  const [staff, setStaff] = useState([])
+  const [selectedStaff, setSelectedStaff] = useState('')
+  const [assignmentNote, setAssignmentNote] = useState('')
+  const [nextStatus, setNextStatus] = useState('')
+  const [workflowNote, setWorkflowNote] = useState('')
+  const [workflowBusy, setWorkflowBusy] = useState(false)
   const [body, setBody] = useState('')
   const [loading, setLoading] = useState(true)
   const [sending, setSending] = useState(false)
@@ -24,15 +40,18 @@ export default function IssueDetailPage() {
 
   useEffect(() => {
     let active = true
-    Promise.all([getIssue(id), listComments(id)]).then(([record, conversation]) => {
+    const requests = [getIssue(id), listComments(id)]
+    if (isAdmin) requests.push(getAssignmentWorkload())
+    Promise.all(requests).then(([record, conversation, workload]) => {
       if (!active) return
       setIssue(record)
       setComments(conversation)
+      if (workload) setStaff(workload)
     }).catch((error) => {
       if (active) { toast.error(getApiError(error)); navigate('/app/issues', { replace: true }) }
     }).finally(() => { if (active) setLoading(false) })
     return () => { active = false }
-  }, [id, navigate])
+  }, [id, isAdmin, navigate])
 
   const sendComment = async (event) => {
     event.preventDefault()
@@ -43,14 +62,46 @@ export default function IssueDetailPage() {
     finally { setSending(false) }
   }
 
+  const assign = async (event) => {
+    event.preventDefault()
+    if (!selectedStaff) return toast.error('Select an active maintenance staff member')
+    setWorkflowBusy(true)
+    try {
+      const updated = await assignIssue(id, selectedStaff, assignmentNote.trim())
+      setIssue(updated); setAssignmentNote(''); setSelectedStaff('')
+      toast.success('Issue assigned successfully')
+    } catch (error) { toast.error(getApiError(error)) }
+    finally { setWorkflowBusy(false) }
+  }
+
+  const changeStatus = async (event) => {
+    event.preventDefault()
+    if (!nextStatus) return toast.error('Choose the next workflow status')
+    if (['resolved', 'rejected'].includes(nextStatus) && workflowNote.trim().length < 10) return toast.error('Provide at least 10 characters explaining this decision')
+    setWorkflowBusy(true)
+    try {
+      const updated = await updateIssueStatus(id, nextStatus, workflowNote.trim())
+      setIssue(updated); setNextStatus(''); setWorkflowNote('')
+      toast.success('Issue status updated')
+    } catch (error) { toast.error(getApiError(error)) }
+    finally { setWorkflowBusy(false) }
+  }
+
   if (loading || !issue) return <div className="issue-state"><span className="spinner-border spinner-border-sm text-warning me-2" />Loading report…</div>
   const canEdit = user?.role === 'student' && issue.status === 'pending'
   const history = issue.statusHistory || []
+  const assignable = ['pending', 'under_review', 'assigned'].includes(issue.status)
+  const choices = nextStatuses[issue.status] || []
   return <>
     <div className="dashboard-heading"><div><span className="dashboard-eyebrow">REPORT DETAILS</span><h1>{issue.title}</h1><p>{issue.ticketNumber} · Submitted {new Date(issue.createdAt).toLocaleString()}</p></div><div className="d-flex gap-2"><Link to="/app/issues" className="btn btn-light"><i className="bi bi-arrow-left me-1" />Back</Link>{canEdit && <Link to={'/app/issues/' + id + '/edit'} className="btn btn-campus"><i className="bi bi-pencil me-1" />Edit</Link>}</div></div>
     <div className="issue-detail-grid"><div className="issue-detail-main">
+      {isAdmin && <section className="dashboard-panel admin-workflow-panel"><div className="panel-heading"><div><h2>Administrative controls</h2><p>Assign the report and manage its official workflow status.</p></div><span className="panel-count">Administrator</span></div>
+        {assignable && <form className="admin-action-form" onSubmit={assign}><div className="admin-action-title"><i className="bi bi-person-gear" /> Assign maintenance staff</div><div className="admin-action-fields"><select className="form-select" aria-label="Select maintenance staff" value={selectedStaff} onChange={(event) => setSelectedStaff(event.target.value)}><option value="">Choose active staff member…</option>{staff.map((entry) => <option key={entry.staff._id} value={entry.staff._id}>{entry.staff.name} — {entry.activeIssues} open issue(s)</option>)}</select><input className="form-control" aria-label="Assignment note" maxLength="500" placeholder="Optional assignment instructions" value={assignmentNote} onChange={(event) => setAssignmentNote(event.target.value)} /><button className="btn btn-campus" disabled={workflowBusy || !staff.length}>{workflowBusy ? 'Saving…' : issue.status === 'assigned' ? 'Reassign issue' : 'Assign issue'}</button></div>{!staff.length && <small className="text-muted">No active maintenance accounts are available yet.</small>}</form>}
+        {choices.length > 0 && <form className="admin-action-form" onSubmit={changeStatus}><div className="admin-action-title"><i className="bi bi-arrow-repeat" /> Update workflow status</div><div className="admin-action-fields"><select className="form-select" aria-label="Next issue status" value={nextStatus} onChange={(event) => setNextStatus(event.target.value)}><option value="">Choose next status…</option>{choices.map((choice) => <option key={choice.value} value={choice.value}>{choice.label}</option>)}</select><textarea className="form-control" aria-label="Workflow note" rows="2" maxLength="1000" placeholder="Explain the decision. Required for resolution or rejection (minimum 10 characters)." value={workflowNote} onChange={(event) => setWorkflowNote(event.target.value)} /><button className="btn btn-outline-dark" disabled={workflowBusy || !nextStatus}>{workflowBusy ? 'Updating…' : 'Update status'}</button></div></form>}
+        {issue.status === 'resolved' || issue.status === 'rejected' ? <div className="alert alert-light mb-0 small">This report is in a terminal state. Its workflow cannot be changed.</div> : null}
+      </section>}
       <section className="dashboard-panel issue-detail-card"><div className="issue-detail-status"><StatusBadge status={issue.status} /><span className={'priority-chip priority-' + issue.priority}>{issue.priority} priority</span></div><h2>Problem description</h2><p className="issue-description">{issue.description}</p>
-        <div className="issue-facts"><div><span>Category</span><strong>{issue.category?.name || '—'}</strong></div><div><span>Location</span><strong>{issue.location}</strong></div><div><span>Assigned to</span><strong>{issue.assignedTo?.name || 'Awaiting assignment'}</strong></div></div>
+        <div className="issue-facts"><div><span>Category</span><strong>{issue.category?.name || '—'}</strong></div><div><span>Location</span><strong>{issue.location}</strong></div><div><span>Reported by</span><strong>{issue.reportedBy?.name || '—'}</strong></div><div><span>Assigned to</span><strong>{issue.assignedTo?.name || 'Awaiting assignment'}</strong></div></div>
         {issue.image?.url && <div className="issue-detail-image"><h3>Photo evidence</h3><a href={issue.image.url} target="_blank" rel="noreferrer"><img src={issue.image.url} alt="Evidence submitted with this report" /></a></div>}
         {issue.resolution?.summary && <div className="issue-outcome"><strong><i className="bi bi-check-circle me-2" />Resolution</strong><p>{issue.resolution.summary}</p></div>}
         {issue.rejection?.reason && <div className="issue-outcome issue-outcome-rejected"><strong><i className="bi bi-info-circle me-2" />Reason for rejection</strong><p>{issue.rejection.reason}</p></div>}
