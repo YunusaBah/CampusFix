@@ -48,7 +48,7 @@ export const issueQuerySchema = z.object({
   dateFrom: dateOnlySchema.optional(),
   dateTo: dateOnlySchema.optional(),
   // Keep legacy sort values working while supporting explicit field/direction.
-  sort: z.enum(["newest", "oldest"]).optional(),
+  sort: z.enum(["newest", "oldest"]).default("newest"),
   sortBy: z.enum(["createdAt", "updatedAt", "priority", "ticketNumber"]).default("createdAt"),
   sortOrder: z.enum(["asc", "desc"]).optional(),
 }).strict().superRefine((value, context) => {
