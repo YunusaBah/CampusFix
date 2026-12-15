@@ -8,8 +8,10 @@ import authRoutes from "./routes/authRoutes.js";
 import issueRoutes from "./routes/issueRoutes.js";
 import userManagementRoutes from "./routes/userManagementRoutes.js";
 import categoryRoutes from "./routes/categoryRoutes.js";
+import commentRoutes from "./routes/commentRoutes.js";
 import notFoundMiddleware from "./middleware/notFoundMiddleware.js";
 import errorMiddleware from "./middleware/errorMiddleware.js";
+
 const app = express();
 app.use(helmet());
 app.use(cors({
@@ -27,6 +29,9 @@ app.use("/api/v1/health", healthRoutes);
 app.use("/api/v1/auth", authRoutes);
 // Issue reporting and resolution workflows.
 app.use("/api/v1/issues", issueRoutes);
+// Comment threads are nested under issues for reading/creation and addressed
+// directly by comment ID for editing/deletion.
+app.use("/api/v1", commentRoutes);
 // Administrative account directory and lifecycle controls.
 app.use("/api/v1/users", userManagementRoutes);
 app.use("/api/v1/categories", categoryRoutes);
