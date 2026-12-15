@@ -31,7 +31,7 @@ function AppRoutes() {
       <Route path="issues/:id" element={<IssueDetailPage />} />
       <Route path="issues/:id/edit" element={<IssueFormPage />} />
       <Route path="users" element={<ProtectedRoute allowedRoles={['admin']}><UsersPage /></ProtectedRoute>} />
-      <Route path="categories" element={<ProtectedRoute roles={['admin']}><CategoriesPage /></ProtectedRoute>} />
+      <Route path="categories" element={<ProtectedRoute allowedRoles={['admin']}><CategoriesPage /></ProtectedRoute>} />
     </Route>
     <Route path="*" element={<Navigate to="/" replace />} />
   </Routes>
