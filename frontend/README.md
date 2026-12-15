@@ -1,16 +1,62 @@
-# React + Vite
+# CampusFix Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+This directory contains the React 19 + Vite frontend workspace for CampusFix.
 
-Currently, two official plugins are available:
+> **Development status:** The current `src/App.jsx` is still the default Vite starter screen. CampusFix pages, authentication flow, protected routes, dashboards, issue forms and API integration have not yet been implemented. This README describes the planned setup, not completed UI functionality.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Planned frontend stack
 
-## React Compiler
+- React 19 and Vite
+- React Router for page navigation
+- Bootstrap 5 and Bootstrap Icons for responsive UI
+- Axios for API requests
+- React Hook Form and Zod for forms and validation
+- React Hot Toast for user feedback
+- Recharts for dashboard visualizations
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Requirements
 
-## Expanding the ESLint configuration
+- Node.js 24
+- npm
+- Running CampusFix backend API
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Local setup
+
+```powershell
+npm ci
+Copy-Item .env.example .env
+```
+
+Set the public API base URL in `.env`:
+
+```env
+VITE_API_URL=http://localhost:5000/api/v1
+```
+
+Run the Vite development server:
+
+```powershell
+npm run dev
+```
+
+## Available scripts
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start Vite development server |
+| `npm run build` | Build frontend assets for production |
+| `npm run preview` | Preview production build locally |
+| `npm run lint` | Run ESLint |
+
+## Planned page groups
+
+- Public: login and student registration.
+- Student: dashboard, create issue, my reports, issue details and comments.
+- Administrator: dashboard, all issues, issue review/assignment, users and categories.
+- Maintenance: assigned work, issue details/comments, progress and resolution.
+
+Backend authorization remains authoritative. Hiding a page or button in React is not a substitute for the API's authentication, role and ownership checks.
+
+## API integration
+
+Use `VITE_API_URL` as the API base URL. Only public values may use the `VITE_` prefix because Vite embeds them into browser-delivered assets. Never place MongoDB credentials, JWT signing secrets or Cloudinary API secrets in this directory or in frontend environment variables.
