@@ -38,6 +38,17 @@ test("environment parser rejects an invalid MongoDB URI", () => {
   assert.ok(result.error.issues.some((issue) => issue.path[0] === "MONGODB_URI"));
 });
 
+test("environment parser accepts complete Cloudinary credentials", () => {
+  const result = parseEnvironment({ ...validEnvironment, CLOUDINARY_CLOUD_NAME: "campusfix", CLOUDINARY_API_KEY: "key", CLOUDINARY_API_SECRET: "secret" });
+  assert.equal(result.success, true);
+});
+
+test("environment parser rejects partial Cloudinary credentials", () => {
+  const result = parseEnvironment({ ...validEnvironment, CLOUDINARY_CLOUD_NAME: "campusfix", CLOUDINARY_API_KEY: "key" });
+  assert.equal(result.success, false);
+  assert.ok(result.error.issues.some((issue) => issue.path[0] === "CLOUDINARY_CLOUD_NAME"));
+});
+
 test("environment parser rejects an invalid port", () => {
   const result = parseEnvironment({
     ...validEnvironment,
