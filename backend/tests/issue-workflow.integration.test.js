@@ -157,7 +157,7 @@ test("HTTP integration: registration, ownership, assignment and issue resolution
     headers: { Authorization: `Bearer ${studentToken}`, "Content-Type": "application/json" },
     body: JSON.stringify({ ...issuePayload, status: "resolved", reportedBy: ids.admin }),
   });
-  assert.equal(injectedIssueResponse.status, 400);
+  assert.equal(injectedIssueResponse.status, 422);
 
   const createResponse = await fetch(`${baseUrl}/api/v1/issues`, {
     method: "POST",
