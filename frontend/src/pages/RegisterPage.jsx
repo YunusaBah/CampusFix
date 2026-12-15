@@ -17,7 +17,12 @@ const schema = z.object({
 }).refine((values) => values.password === values.confirmPassword, {
   path: ['confirmPassword'],
   message: 'Passwords do not match',
-}).transform(({ confirmPassword, ...accountDetails }) => accountDetails)
+}).transform((values) => ({
+  name: values.name,
+  email: values.email,
+  phone: values.phone,
+  password: values.password,
+}))
 
 export default function RegisterPage() {
   const { register: createAccount, user } = useAuth()
