@@ -36,7 +36,22 @@ Edit `.env` locally. Required variables:
 
 The three Cloudinary variables are optional for non-image workflows, but must either all be set or all be omitted. Keep all secrets in the backend environment only. Never commit `.env` or expose backend secrets through React's `VITE_*` variables.
 
-Start the API:
+## Initial administrator provisioning
+
+Public registration always creates a student. There is no public administrator or maintenance role selector.
+
+After configuring the local `backend/.env` with the intended MongoDB Atlas URI, create the one-time administrator from an interactive terminal:
+
+```powershell
+cd backend
+npm run admin:create
+```
+
+The script privately prompts for the password twice; typed characters are not echoed. It creates only the fixed account `admincampusfix@utg.edu.gm`, hashes the password through the existing User model hook, and never prints or stores the plain-text password. The bootstrap operation refuses to modify an existing account and refuses to run if an active administrator already exists. It is not an API endpoint and must not be run as part of a public web request or automatic deployment.
+
+Run it once against the intended Atlas database. After successful setup, sign in through the application. The administrator can then create maintenance accounts and assign roles through the protected admin user-management workflow. Keep the local terminal and database credentials private.
+
+## Start the API
 
 ```powershell
 npm run dev
@@ -60,7 +75,7 @@ npm start
 npm test
 ```
 
-Tests run using Node.js' built-in test runner. The current suite contains 168 tests and does not require a live MongoDB instance or real Cloudinary credentials. Provider-specific image operations are tested with test doubles; a real upload smoke test requires valid Cloudinary configuration.
+Tests run using Node.js' built-in test runner. The current suite includes unit and HTTP integration coverage and does not require a live MongoDB instance or real Cloudinary credentials. Provider-specific image operations are tested with test doubles; a real upload smoke test requires valid Cloudinary configuration.
 
 ## Security notes
 
