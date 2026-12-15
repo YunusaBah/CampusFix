@@ -1,12 +1,14 @@
 import mongoose from "mongoose";
 import User from "../models/User.js";
 import AppError from "../utils/AppError.js";
+
 const idOf = (value) => String(value?._id ?? value?.id ?? value);
 const escapeRegex = (value) => value.replace(/[.*+?^$|(){}[\]\\]/g, "\\$&");
 const ensureFound = (user) => {
   if (!user) throw new AppError("User was not found", 404, "USER_NOT_FOUND");
   return user;
 };
+
 export const createUserManagementService = ({ userModel = User } = {}) => {
   const list = async (filters) => {
     const query = {};
@@ -33,12 +35,31 @@ export const createUserManagementService = ({ userModel = User } = {}) => {
       hasPreviousPage: filters.page > 1,
     }};
   };
+
+  // Only the authenticated administrator can reach this service operation
+  // through the protected route. The role is fixed here, never accepted from
+  // the request, and the User model hashes the supplied password on save.
+  const createMaintenance = async (input) => {
+    const existing = await userModel.findOne({ email: input.email.toLowerCase() });
+    if (existing) throw new AppError("An account with this email already exists", 409, "EMAIL_ALREADY_REGISTERED");
+    const user = await userModel.create({
+      name: input.name,
+      email: input.email.toLowerCase(),
+      phone: input.phone ?? null,
+      password: input.password,
+      role: "maintenance",
+      isActive: true,
+    });
+    return user;
+  };
+
   const getById = async (userId) => {
     if (!mongoose.isValidObjectId(userId))
       throw new AppError("The supplied user identifier is invalid", 400, "INVALID_IDENTIFIER");
     return ensureFound(await userModel.findById(userId)
       .select("name email phone role isActive createdAt updatedAt"));
   };
+
   const update = async (userId, input, actor) => {
     if (!mongoose.isValidObjectId(userId))
       throw new AppError("The supplied user identifier is invalid", 400, "INVALID_IDENTIFIER");
@@ -57,7 +78,8 @@ export const createUserManagementService = ({ userModel = User } = {}) => {
     await user.save();
     return user;
   };
-  return Object.freeze({ list, getById, update });
+  return Object.freeze({ list, createMaintenance, getById, update });
 };
+
 const userManagementService = createUserManagementService();
 export default userManagementService;
