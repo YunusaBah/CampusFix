@@ -3,7 +3,7 @@ import toast from 'react-hot-toast'
 import { getApiError } from '../services/api.js'
 import { createMaintenanceUser, listUsers, updateManagedUser } from '../services/userService.js'
 
-const blank = { name: '', email: '', phone: '', password: '' }
+const blank = { name: '', email: '', phone: '', password: '', role: 'maintenance' }
 export default function UsersPage() {
   const [users, setUsers] = useState([])
   const [pagination, setPagination] = useState({})
@@ -25,13 +25,13 @@ export default function UsersPage() {
     if (!editing && (!form.email.trim() || form.password.length < 8)) return toast.error('Enter a valid email and password of at least 8 characters')
     setSaving(true)
     try {
-      if (editing) await updateManagedUser(editing._id, { name: form.name.trim(), phone: form.phone || null })
+      if (editing) await updateManagedUser(editing._id, { name: form.name.trim(), phone: form.phone || null, role: form.role })
       else await createMaintenanceUser(form)
       toast.success(editing ? 'User updated' : 'Maintenance account created')
       setForm(blank); setEditing(null); await load()
     } catch (error) { toast.error(getApiError(error)) } finally { setSaving(false) }
   }
-  const edit = (user) => { setEditing(user); setForm({ name: user.name, email: user.email, phone: user.phone || '', password: '' }) }
+  const edit = (user) => { setEditing(user); setForm({ name: user.name, email: user.email, phone: user.phone || '', password: '', role: user.role }) }
   const toggleActive = async (user) => {
     try { await updateManagedUser(user._id, { isActive: !user.isActive }); toast.success('Account status updated'); await load() }
     catch (error) { toast.error(getApiError(error)) }
@@ -42,6 +42,7 @@ export default function UsersPage() {
       <div className="panel-heading"><div><h2>{editing ? 'Edit user' : 'Create maintenance account'}</h2><p>{editing ? 'Update the account profile.' : 'Only administrators can create maintenance accounts.'}</p></div></div>
       <form className="admin-management-form" onSubmit={submit}>
         <label>Name<input className="form-control" required minLength="2" maxLength="80" value={form.name} onChange={e=>setForm({...form,name:e.target.value})}/></label>
+        {editing && <label>Role<select className="form-select" value={form.role} onChange={e=>setForm({...form,role:e.target.value})}><option value="student">Student</option><option value="admin">Administrator</option><option value="maintenance">Maintenance</option></select></label>}
         {!editing && <label>Email<input className="form-control" type="email" required maxLength="254" value={form.email} onChange={e=>setForm({...form,email:e.target.value})}/></label>}
         <label>Phone<input className="form-control" maxLength="25" value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})}/></label>
         {!editing && <label>Temporary password<input className="form-control" type="password" required minLength="8" maxLength="72" autoComplete="new-password" value={form.password} onChange={e=>setForm({...form,password:e.target.value})}/><small>Use a strong password and share it with the staff member securely.</small></label>}
