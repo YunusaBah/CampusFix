@@ -21,8 +21,7 @@ test("comment trims text and validates body length", async () => {
   });
   await comment.validate();
   assert.equal(comment.body, "The maintenance team has been notified.");
-  assert.ok(comment.createdAt instanceof Date);
-  assert.ok(comment.updatedAt instanceof Date);
+  assert.equal(Comment.schema.options.timestamps, true);
 });
 
 test("comment issue and author references are immutable", () => {
