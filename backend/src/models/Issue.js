@@ -30,6 +30,15 @@ const imageSchema = new mongoose.Schema(
 
 const issueSchema = new mongoose.Schema(
   {
+    // Stable, human-readable reference for receipts, support and frontend tracking.
+    ticketNumber: {
+      type: String,
+      trim: true,
+      uppercase: true,
+      immutable: true,
+      unique: true,
+      required: true,
+    },
     title: {
       type: String,
       required: [true, "Issue title is required"],
@@ -88,7 +97,17 @@ const issueSchema = new mongoose.Schema(
   { timestamps: true, versionKey: false }
 );
 
-// Indexes support the common student, staff, admin and dashboard queries.
+// Generate a stable reference from the document ObjectId. ObjectIds contain a
+// timestamp and a high-entropy suffix, avoiding a separate counter collection.
+issueSchema.pre("validate", function generateTicketNumber() {
+  if (!this.ticketNumber && this._id) {
+    const year = this._id.getTimestamp().getFullYear();
+    this.ticketNumber = \`CF-\${year}-\${this._id.toString().slice(-8).toUpperCase()}\`;
+  }
+});
+
+// Indexes support ticket lookup and the common student, staff, admin and dashboard queries.
+issueSchema.index({ ticketNumber: 1 }, { unique: true });
 issueSchema.index({ reportedBy: 1, createdAt: -1 });
 issueSchema.index({ assignedTo: 1, status: 1, createdAt: -1 });
 issueSchema.index({ status: 1, priority: 1, createdAt: -1 });

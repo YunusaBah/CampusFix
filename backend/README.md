@@ -69,3 +69,10 @@ Password hashes are excluded from directory and detail queries. Administrators c
 - `DELETE /api/v1/categories/:id` — deactivate a category (admin only). Records are retained to preserve issue history.
 
 Issues now reference categories by MongoDB ObjectId. New issues and category changes must reference an active category.
+
+## Issue management and tracking
+
+- Issues receive an immutable human-readable reference such as `CF-2026-A1B2C3D4` when created. The reference is uniquely indexed for tracking and support conversations.
+- Issue and assignee identifiers are validated in the service layer before database access, returning a consistent `400 INVALID_IDENTIFIER` response instead of leaking database cast errors.
+- Issue records retain reporter, category, assignment and status-history relationships.
+

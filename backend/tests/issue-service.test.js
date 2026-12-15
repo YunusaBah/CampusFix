@@ -140,3 +140,27 @@ test("administrator cannot mark an issue assigned without using the assignment w
     (error) => error instanceof AppError && error.code === "INVALID_STATUS_TRANSITION"
   );
 });
+
+test("issue operations reject malformed issue IDs before database access", async () => {
+  const service = createIssueService({ issueModel: {}, userModel: {} });
+  const operations = [
+    () => service.getById("invalid", reporter),
+    () => service.update("invalid", { title: "Updated title" }, reporter),
+    () => service.remove("invalid", reporter),
+    () => service.assign("invalid", staff._id, admin),
+    () => service.updateStatus("invalid", { status: "rejected" }, admin),
+  ];
+  for (const operation of operations) {
+    await assert.rejects(operation, (error) =>
+      error instanceof AppError && error.statusCode === 400 && error.code === "INVALID_IDENTIFIER"
+    );
+  }
+});
+
+test("assignment rejects malformed maintenance account IDs before querying", async () => {
+  const service = createIssueService({ issueModel: {}, userModel: {} });
+  await assert.rejects(
+    () => service.assign(issueId, "invalid", admin),
+    (error) => error instanceof AppError && error.statusCode === 400 && error.code === "INVALID_IDENTIFIER"
+  );
+});

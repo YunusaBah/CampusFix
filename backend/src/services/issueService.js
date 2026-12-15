@@ -12,6 +12,12 @@ const canReadIssue = (issue, user) => {
   return user.role === "maintenance" && issue.assignedTo && idOf(issue.assignedTo) === idOf(user);
 };
 
+const ensureValidIssueId = (issueId) => {
+  if (!mongoose.isValidObjectId(issueId)) {
+    throw new AppError("The supplied issue identifier is invalid", 400, "INVALID_IDENTIFIER");
+  }
+};
+
 const ensureIssueFound = (issue) => {
   if (!issue) throw new AppError("Issue was not found", 404, "ISSUE_NOT_FOUND");
   return issue;
@@ -78,9 +84,7 @@ export const createIssueService = ({ issueModel = Issue, userModel = User, categ
   };
 
   const getById = async (issueId, user) => {
-    if (!mongoose.isValidObjectId(issueId)) {
-      throw new AppError("The supplied issue identifier is invalid", 400, "INVALID_IDENTIFIER");
-    }
+    ensureValidIssueId(issueId);
     const issue = ensureIssueFound(
       await issueModel.findById(issueId)
         .populate("reportedBy", "name email")
@@ -94,6 +98,7 @@ export const createIssueService = ({ issueModel = Issue, userModel = User, categ
   };
 
   const update = async (issueId, input, user) => {
+    ensureValidIssueId(issueId);
     const issue = ensureIssueFound(await issueModel.findById(issueId));
     const isOwner = idOf(issue.reportedBy) === idOf(user);
     if (user.role !== "admin" && !(user.role === "student" && isOwner && issue.status === "pending")) {
@@ -106,6 +111,7 @@ export const createIssueService = ({ issueModel = Issue, userModel = User, categ
   };
 
   const remove = async (issueId, user) => {
+    ensureValidIssueId(issueId);
     const issue = ensureIssueFound(await issueModel.findById(issueId));
     const isOwner = idOf(issue.reportedBy) === idOf(user);
     if (user.role !== "admin" && !(user.role === "student" && isOwner && issue.status === "pending")) {
@@ -116,6 +122,10 @@ export const createIssueService = ({ issueModel = Issue, userModel = User, categ
   };
 
   const assign = async (issueId, maintenanceUserId, actor) => {
+    ensureValidIssueId(issueId);
+    if (!mongoose.isValidObjectId(maintenanceUserId)) {
+      throw new AppError("A valid maintenance staff identifier is required", 400, "INVALID_IDENTIFIER");
+    }
     const issue = ensureIssueFound(await issueModel.findById(issueId));
     const staff = await userModel.findOne({
       _id: maintenanceUserId,
@@ -140,6 +150,7 @@ export const createIssueService = ({ issueModel = Issue, userModel = User, categ
   };
 
   const updateStatus = async (issueId, { status, note = "" }, user) => {
+    ensureValidIssueId(issueId);
     const issue = ensureIssueFound(await issueModel.findById(issueId));
     const allowedTransitions = {
       pending: ["under_review", "rejected"],
