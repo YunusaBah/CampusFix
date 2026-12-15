@@ -2,7 +2,8 @@ import mongoose from "mongoose";
 import User from "../models/User.js";
 import AppError from "../utils/AppError.js";
 const idOf = (value) => String(value?._id ?? value?.id ?? value);
-const escapeRegex = (value) => value.replace(/[.*+?^$|(){}[\\]\\\\]/g, "\\\\$&");
+const escapeRegex = (value) => value.replace(/[.*+?^$|(){}[\]\\]/g, "\\const escapeRegex = (value) => value.replace(/[.*+?^$|(){}[\\]\\\\]/g, "\\\\$&");
+");
 const ensureFound = (user) => {
   if (!user) throw new AppError("User was not found", 404, "USER_NOT_FOUND");
   return user;
