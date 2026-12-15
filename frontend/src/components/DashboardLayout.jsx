@@ -6,14 +6,19 @@ export default function DashboardLayout() {
   const { user, logout } = useAuth()
   const role = user?.role || 'student'
   const firstName = user?.name?.trim().split(/\s+/)[0] || 'there'
+  const linkClass = ({ isActive }) => 'dashboard-nav-link ' + (isActive ? 'active' : '')
   return <div className="dashboard-shell">
     <aside className="dashboard-sidebar">
       <NavLink to="/app" className="dashboard-brand"><span className="brand-mark"><i className="bi bi-buildings-fill" /></span><span>Campus<span>Fix</span></span></NavLink>
       <div className="sidebar-caption">WORKSPACE</div>
       <nav className="dashboard-nav" aria-label="Main navigation">
-        <NavLink to="/app" end className={({ isActive }) => 'dashboard-nav-link ' + (isActive ? 'active' : '')}><i className="bi bi-grid-1x2-fill" /> Overview</NavLink>
-        <NavLink to="/app/issues" className={({ isActive }) => 'dashboard-nav-link ' + (isActive ? 'active' : '')}><i className="bi bi-clipboard2-check" /> {role === 'student' ? 'My reports' : role === 'admin' ? 'All issues' : 'Assigned work'}</NavLink>
-        {role === 'admin' && <><div className="sidebar-caption sidebar-caption-spaced">MANAGEMENT</div><div className="dashboard-nav-link is-muted" aria-disabled="true"><i className="bi bi-people" /> Users <span className="nav-soon">Next</span></div><div className="dashboard-nav-link is-muted" aria-disabled="true"><i className="bi bi-tags" /> Categories <span className="nav-soon">Next</span></div></>}
+        <NavLink to="/app" end className={linkClass}><i className="bi bi-grid-1x2-fill" /> Overview</NavLink>
+        <NavLink to="/app/issues" className={linkClass}><i className="bi bi-clipboard2-check" /> {role === 'student' ? 'My reports' : role === 'admin' ? 'All issues' : 'Assigned work'}</NavLink>
+        {role === 'admin' && <>
+          <div className="sidebar-caption sidebar-caption-spaced">MANAGEMENT</div>
+          <NavLink to="/app/users" className={linkClass}><i className="bi bi-people" /> Users</NavLink>
+          <NavLink to="/app/categories" className={linkClass}><i className="bi bi-tags" /> Categories</NavLink>
+        </>}
       </nav>
       <div className="sidebar-bottom"><div className="sidebar-campus"><i className="bi bi-geo-alt-fill" /><span>University of<br />The Gambia</span></div><button type="button" className="sidebar-logout" onClick={logout}><i className="bi bi-box-arrow-left" /> Sign out</button></div>
     </aside>
