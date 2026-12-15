@@ -20,8 +20,12 @@ export const updateIssueSchema = z.object({
 }).strict().refine((value) => Object.keys(value).length > 0, { message: "At least one editable issue field must be provided" });
 export const updateIssueStatusSchema = z.object({
   status: z.enum(ISSUE_STATUSES),
-  note: z.string().trim().max(500).optional().default(""),
-}).strict();
+  note: z.string().trim().max(1000).optional().default(""),
+}).strict().superRefine((value, context) => {
+  if (["resolved", "rejected"].includes(value.status) && value.note.length < 10) {
+    context.addIssue({ code: "custom", path: ["note"], message: "Provide at least 10 characters explaining the resolution or rejection" });
+  }
+});
 export const assignIssueSchema = z.object({
   assignedTo: objectIdSchema,
   note: z.string().trim().max(500).optional().default(""),

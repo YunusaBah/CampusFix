@@ -63,3 +63,10 @@ Issues receive immutable references such as `CF-2026-A1B2C3D4E5F6`. Status chang
 - `GET /api/v1/issues/assignment-workload` — active maintenance staff with counts of assigned and in-progress issues. Use this to balance work before assignment.
 - `PATCH /api/v1/issues/:id/assign` — assign or reassign an issue; body: `{ "assignedTo": "<maintenance-user-id>", "note": "Optional handover note" }`.
 Only active maintenance accounts are eligible. Reassignments close the previous assignment record and append a new one to `assignmentHistory`; assigning an issue to its current assignee is rejected. Returning assigned work to review releases the active assignment while preserving its audit record.
+
+## Issue workflow and resolution tracking
+- `PATCH /api/v1/issues/:id/status` — advance an issue through the permitted status transitions.
+- A transition to `resolved` must include a resolution summary of at least 10 characters in `note`. The API records the summary, resolving user and timestamp in `resolution`.
+- A transition to `rejected` must include a reason of at least 10 characters in `note`. The API records the reason, rejecting user and timestamp in `rejection`.
+- Resolution and rejection records are returned with issue details, including the responsible user's name and email.
+- `resolved` and `rejected` are terminal states; they cannot be changed through the current workflow.

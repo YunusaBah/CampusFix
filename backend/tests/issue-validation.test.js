@@ -19,10 +19,14 @@ test("update issue requires at least one permitted field", () => {
   assert.equal(updateIssueSchema.safeParse({ title: "Updated water pipe report" }).success, true);
   assert.equal(updateIssueSchema.safeParse({ assignedTo: "65f000000000000000000001" }).success, false);
 });
-test("status updates accept only known states and bounded notes", () => {
+test("status updates accept known states and require terminal workflow explanations", () => {
   assert.equal(updateIssueStatusSchema.safeParse({ status: "in_progress" }).success, true);
+  assert.equal(updateIssueStatusSchema.safeParse({ status: "resolved", note: "Repaired and tested the water pipe." }).success, true);
+  assert.equal(updateIssueStatusSchema.safeParse({ status: "rejected", note: "Not a university maintenance issue." }).success, true);
+  assert.equal(updateIssueStatusSchema.safeParse({ status: "resolved", note: "short" }).success, false);
+  assert.equal(updateIssueStatusSchema.safeParse({ status: "rejected" }).success, false);
   assert.equal(updateIssueStatusSchema.safeParse({ status: "closed" }).success, false);
-  assert.equal(updateIssueStatusSchema.safeParse({ status: "resolved", note: "x".repeat(501) }).success, false);
+  assert.equal(updateIssueStatusSchema.safeParse({ status: "resolved", note: "x".repeat(1001) }).success, false);
 });
 test("assignment validates assignee ID and optional bounded note", () => {
   assert.equal(assignIssueSchema.safeParse({ assignedTo: "65f000000000000000000001" }).success, true);
