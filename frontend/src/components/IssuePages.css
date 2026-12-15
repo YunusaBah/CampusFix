@@ -1,0 +1,60 @@
+.issue-page-heading { align-items: center; }
+.issue-list-panel, .issue-form-panel, .issue-detail-card, .issue-comments, .issue-timeline { padding: 23px; }
+.issue-filters { display: grid; grid-template-columns: minmax(200px,1fr) 170px 150px auto; gap: 10px; margin-bottom: 18px; }
+.issue-search { position: relative; }
+.issue-search > i { position: absolute; top: 11px; left: 12px; color: #999187; }
+.issue-search input { padding-left: 35px; }
+.issue-filters .form-control, .issue-filters .form-select { min-height: 39px; font-size: 12px; }
+.issue-table { margin: 0; font-size: 11px; }
+.issue-table thead th { padding: 12px 10px; border-bottom-color: #eee9e1; color: #8c857a; font-size: 9px; font-weight: 800; letter-spacing: .7px; text-transform: uppercase; white-space: nowrap; }
+.issue-table tbody td { padding: 14px 10px; border-bottom-color: #f0ede7; color: #615b52; }
+.issue-title-link { display: block; color: #302d28; font-size: 12px; font-weight: 750; text-decoration: none; }
+.issue-title-link:hover { color: var(--campus-orange-dark); }
+.issue-table td small { display: block; margin-top: 4px; color: #9b9489; font-size: 9px; }
+.issue-pagination { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 16px; color: #89837a; font-size: 10px; }
+.issue-state { min-height: 240px; display: flex; align-items: center; justify-content: center; color: #89837a; font-size: 12px; }
+.issue-empty { flex-direction: column; text-align: center; }
+.issue-empty > i { color: #c5b9a7; font-size: 34px; }
+.issue-empty h3 { margin: 12px 0 4px; color: #39352f; font-size: 17px; font-weight: 800; }
+.issue-empty p { color: #89837a; font-size: 11px; }
+.issue-form-panel { max-width: 900px; }
+.issue-form-panel .form-label, .comment-form .form-label { color: #4b463e; font-size: 11px; font-weight: 750; }
+.issue-form-panel .form-control, .issue-form-panel .form-select, .comment-form .form-control { border-color: #e8e2d8; border-radius: 7px; font-size: 12px; }
+.issue-form-panel .form-control:focus, .issue-form-panel .form-select:focus, .comment-form .form-control:focus { border-color: #e87516; box-shadow: 0 0 0 .2rem rgba(232,117,22,.12); }
+.issue-form-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px; padding-top: 18px; border-top: 1px solid #f0ede7; }
+.issue-image-preview { display: flex; align-items: flex-start; gap: 12px; margin-top: 12px; }
+.issue-image-preview img { width: 150px; max-height: 120px; border-radius: 8px; object-fit: cover; }
+.issue-detail-grid { display: grid; grid-template-columns: minmax(0,1fr) 280px; align-items: start; gap: 18px; }
+.issue-detail-main { display: grid; gap: 18px; min-width: 0; }
+.issue-detail-status { display: flex; align-items: center; gap: 8px; margin-bottom: 20px; }
+.issue-detail-card h2, .issue-timeline h2 { margin: 0 0 10px; color: #302d28; font-size: 15px; font-weight: 800; }
+.issue-description { color: #625c53; font-size: 12px; line-height: 1.8; white-space: pre-wrap; }
+.issue-facts { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin-top: 22px; padding-top: 17px; border-top: 1px solid #f0ede7; }
+.issue-facts > div { display: flex; flex-direction: column; gap: 5px; }
+.issue-facts span, .issue-timeline > p { color: #999187; font-size: 9px; }
+.issue-facts strong { color: #454038; font-size: 11px; }
+.issue-detail-image { margin-top: 22px; }
+.issue-detail-image h3 { color: #4b463e; font-size: 11px; font-weight: 800; }
+.issue-detail-image img { max-width: 100%; max-height: 320px; border-radius: 9px; object-fit: contain; }
+.issue-outcome { margin-top: 18px; padding: 14px; border-radius: 8px; background: #eaf6ee; color: #347b4e; font-size: 11px; }
+.issue-outcome p { margin: 7px 0 0; color: #4f6e58; line-height: 1.6; }
+.issue-outcome-rejected { background: #fff0ed; color: #a94e40; }
+.issue-outcome-rejected p { color: #82544d; }
+.issue-timeline > p { margin-bottom: 20px; }
+.timeline-list { border-left: 1px solid #e9e2d7; margin-left: 5px; }
+.timeline-item { position: relative; padding: 0 0 21px 17px; }
+.timeline-dot { position: absolute; top: 3px; left: -5px; width: 9px; height: 9px; border: 2px solid #fff; border-radius: 50%; background: #e87516; box-shadow: 0 0 0 1px #e87516; }
+.timeline-item strong { display: block; color: #484239; font-size: 10px; text-transform: capitalize; }
+.timeline-item small { display: block; margin-top: 4px; color: #999187; font-size: 8px; }
+.timeline-item p { margin: 7px 0 0; color: #777168; font-size: 9px; line-height: 1.5; }
+.comment-list { display: grid; gap: 17px; margin-bottom: 20px; }
+.comment-item { display: flex; gap: 11px; }
+.comment-avatar { width: 31px; height: 31px; flex: 0 0 31px; display: grid; place-items: center; border-radius: 50%; background: #fff0df; color: #a64d0d; font-size: 11px; font-weight: 800; }
+.comment-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.comment-meta strong { color: #3f3a33; font-size: 10px; }
+.comment-meta span { color: #999187; font-size: 8px; text-transform: capitalize; }
+.comment-item p { margin: 5px 0 0; color: #625c53; font-size: 11px; line-height: 1.6; white-space: pre-wrap; }
+.comment-form { padding-top: 16px; border-top: 1px solid #f0ede7; }
+@media(max-width: 950px) { .issue-detail-grid { grid-template-columns: 1fr; } .issue-timeline { order: -1; } .timeline-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); border-left: 0; gap: 8px; } .timeline-item { padding: 10px; border: 1px solid #f0ede7; border-radius: 7px; } .timeline-dot { display: none; } }
+@media(max-width: 760px) { .issue-filters { grid-template-columns: 1fr 1fr; } .issue-search { grid-column: 1/-1; } .issue-facts { grid-template-columns: 1fr 1fr; } .issue-list-panel, .issue-form-panel, .issue-detail-card, .issue-comments, .issue-timeline { padding: 15px; } }
+@media(max-width: 480px) { .issue-filters { grid-template-columns: 1fr; } .issue-search { grid-column: auto; } .issue-pagination { align-items: flex-start; flex-direction: column; } .timeline-list { grid-template-columns: 1fr; } }
