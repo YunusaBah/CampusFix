@@ -5,10 +5,17 @@ import authorizeRoles from "../middleware/authorizeRoles.js";
 import validateRequest from "../middleware/validateRequest.js";
 import validateQuery from "../middleware/validateQuery.js";
 import validateParams from "../middleware/validateParams.js";
-import { updateManagedUserSchema, userParamsSchema, userQuerySchema } from "../validators/userValidator.js";
+import {
+  createMaintenanceUserSchema,
+  updateManagedUserSchema,
+  userParamsSchema,
+  userQuerySchema,
+} from "../validators/userValidator.js";
+
 const router = Router();
 router.use(authenticate, authorizeRoles("admin"));
 router.get("/", validateQuery(userQuerySchema), userManagementController.list);
+router.post("/maintenance", validateRequest(createMaintenanceUserSchema), userManagementController.createMaintenance);
 router.route("/:id").all(validateParams(userParamsSchema))
   .get(userManagementController.getById)
   .patch(validateRequest(updateManagedUserSchema), userManagementController.update);
