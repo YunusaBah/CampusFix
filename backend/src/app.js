@@ -21,7 +21,12 @@ app.set("trust proxy", env.NODE_ENV === "production" ? 1 : false);
 app.disable("x-powered-by");
 app.use(helmet());
 app.use(cors({
-  // A callback is required to reject disallowed origins; a string origin only\n  // controls the response header and still lets the request reach controllers.\n  origin: (origin, callback) => {\n    if (!origin || origin === env.CLIENT_URL) return callback(null, true);\n    return callback(new Error("Not allowed by CORS"));\n  },
+  // A callback is required to reject disallowed origins; a string origin only
+  // controls the response header and still lets the request reach controllers.
+  origin: (origin, callback) => {
+    if (!origin || origin === env.CLIENT_URL) return callback(null, true);
+    return callback(new Error("Not allowed by CORS"));
+  },
   credentials: true,
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"],
