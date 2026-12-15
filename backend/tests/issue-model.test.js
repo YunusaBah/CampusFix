@@ -62,3 +62,16 @@ test("status history records who changed the status and when", async () => {
   assert.equal(String(issue.statusHistory[0].changedBy), String(changedBy));
   assert.ok(issue.statusHistory[0].changedAt instanceof Date);
 });
+
+test("issue receives an immutable human-readable ticket number", async () => {
+  const issue = new Issue(validIssue());
+  await issue.validate();
+  assert.match(issue.ticketNumber, /^CF-\d{4}-[A-F0-9]{12}$/);
+  assert.equal(Issue.schema.path("ticketNumber").options.immutable, true);
+});
+
+test("ticket number has a unique database index", () => {
+  const ticketIndex = Issue.schema.indexes().find(([keys]) => keys.ticketNumber === 1);
+  assert.ok(ticketIndex);
+  assert.equal(ticketIndex[1].unique, true);
+});
