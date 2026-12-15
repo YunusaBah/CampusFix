@@ -15,6 +15,8 @@ test("valid issue documents default to pending and medium priority", async () =>
   assert.equal(issue.priority, "medium");
   assert.equal(issue.assignedTo, null);
   assert.equal(issue.assignmentHistory.length, 0);
+  assert.equal(issue.resolution, null);
+  assert.equal(issue.rejection, null);
   assert.equal(issue.statusHistory.length, 0);
 });
 test("issue requires a reporter, title, description, category and location", async () => {
@@ -50,6 +52,20 @@ test("assignment history validates the assigning actor and records timestamps", 
   assert.equal(String(issue.assignmentHistory[0].assignedTo), String(assignedTo));
   assert.equal(String(issue.assignmentHistory[0].assignedBy), String(assignedBy));
   assert.ok(issue.assignmentHistory[0].assignedAt instanceof Date);
+});
+test("resolution and rejection audit records validate", async () => {
+  const resolvedBy = new mongoose.Types.ObjectId();
+  const rejectedBy = new mongoose.Types.ObjectId();
+  const issue = new Issue({
+    ...validIssue(),
+    resolution: { summary: "Damaged pipe replaced and tested.", resolvedBy },
+    rejection: { reason: "This matter is outside campus maintenance scope.", rejectedBy },
+  });
+  await issue.validate();
+  assert.equal(String(issue.resolution.resolvedBy), String(resolvedBy));
+  assert.equal(String(issue.rejection.rejectedBy), String(rejectedBy));
+  assert.ok(issue.resolution.resolvedAt instanceof Date);
+  assert.ok(issue.rejection.rejectedAt instanceof Date);
 });
 test("ticket number is generated and immutable", async () => {
   const issue = new Issue(validIssue());

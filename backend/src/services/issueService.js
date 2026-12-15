@@ -55,7 +55,8 @@ export const createIssueService = ({ issueModel = Issue, userModel = User, categ
     const [items, total] = await Promise.all([
       issueModel.find(query).sort(sort).skip((page - 1) * limit).limit(limit)
         .populate("reportedBy", "name email").populate("assignedTo", "name email")
-        .populate("category", "name slug color icon"),
+        .populate("category", "name slug color icon")
+        .populate("resolution.resolvedBy", "name email").populate("rejection.rejectedBy", "name email"),
       issueModel.countDocuments(query),
     ]);
     return {
@@ -68,7 +69,8 @@ export const createIssueService = ({ issueModel = Issue, userModel = User, categ
     ensureValidIssueId(issueId);
     const issue = ensureIssueFound(await issueModel.findById(issueId)
       .populate("reportedBy", "name email").populate("assignedTo", "name email")
-      .populate("category", "name slug color icon"));
+      .populate("category", "name slug color icon")
+      .populate("resolution.resolvedBy", "name email").populate("rejection.rejectedBy", "name email"));
     if (!canReadIssue(issue, user)) throw new AppError("You do not have permission to view this issue", 403, "FORBIDDEN");
     return issue;
   };
@@ -133,12 +135,7 @@ export const createIssueService = ({ issueModel = Issue, userModel = User, categ
     }
     issue.assignedTo = staff._id;
     issue.status = "assigned";
-    issue.assignmentHistory.push({
-      assignedTo: staff._id,
-      assignedBy: actor._id ?? actor.id,
-      assignedAt: now,
-      note,
-    });
+    issue.assignmentHistory.push({ assignedTo: staff._id, assignedBy: actor._id ?? actor.id, assignedAt: now, note });
     issue.statusHistory.push({
       status: "assigned",
       changedBy: actor._id ?? actor.id,
@@ -167,17 +164,29 @@ export const createIssueService = ({ issueModel = Issue, userModel = User, categ
     if (!isAdmin && !isAssignedStaff) throw new AppError("Only an administrator or the assigned maintenance staff can update status", 403, "FORBIDDEN");
     if (!isAdmin && !["in_progress", "resolved"].includes(status)) throw new AppError("Maintenance staff cannot perform this status transition", 403, "FORBIDDEN");
 
+    if (["resolved", "rejected"].includes(status) && note.trim().length < 10) {
+      throw new AppError("A resolution summary or rejection reason of at least 10 characters is required", 422, "WORKFLOW_NOTE_REQUIRED");
+    }
+
+    const actorId = user._id ?? user.id;
+    const now = new Date();
+    if (status === "resolved") {
+      issue.resolution = { summary: note.trim(), resolvedBy: actorId, resolvedAt: now };
+    }
+    if (status === "rejected") {
+      issue.rejection = { reason: note.trim(), rejectedBy: actorId, rejectedAt: now };
+    }
     issue.status = status;
     if (status === "under_review" && issue.assignedTo) {
       const currentAssignment = issue.assignmentHistory?.at(-1);
       if (currentAssignment && !currentAssignment.releasedAt) {
-        currentAssignment.releasedAt = new Date();
-        currentAssignment.releasedBy = user._id ?? user.id;
+        currentAssignment.releasedAt = now;
+        currentAssignment.releasedBy = actorId;
         currentAssignment.releaseNote = note || "Assignment released for reassessment";
       }
       issue.assignedTo = null;
     }
-    issue.statusHistory.push({ status, changedBy: user._id ?? user.id, note });
+    issue.statusHistory.push({ status, changedBy: actorId, note });
     await issue.save();
     return issue;
   };

@@ -20,6 +20,18 @@ const assignmentHistorySchema = new mongoose.Schema({
   releaseNote: { type: String, trim: true, maxlength: 500, default: "" },
 }, { _id: false });
 
+const resolutionSchema = new mongoose.Schema({
+  summary: { type: String, trim: true, minlength: 10, maxlength: 1000, required: true },
+  resolvedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+  resolvedAt: { type: Date, default: Date.now, required: true },
+}, { _id: false });
+
+const rejectionSchema = new mongoose.Schema({
+  reason: { type: String, trim: true, minlength: 10, maxlength: 1000, required: true },
+  rejectedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+  rejectedAt: { type: Date, default: Date.now, required: true },
+}, { _id: false });
+
 const imageSchema = new mongoose.Schema({
   url: { type: String, trim: true, maxlength: 2048, required: true },
   publicId: { type: String, trim: true, maxlength: 255, required: true },
@@ -36,6 +48,8 @@ const issueSchema = new mongoose.Schema({
   reportedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, immutable: true },
   assignedTo: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
   assignmentHistory: { type: [assignmentHistorySchema], default: [] },
+  resolution: { type: resolutionSchema, default: null },
+  rejection: { type: rejectionSchema, default: null },
   image: { type: imageSchema, default: null },
   statusHistory: { type: [statusHistorySchema], default: [] },
 }, { timestamps: true, versionKey: false });
