@@ -93,7 +93,6 @@ function AdminDashboard({ dashboard }) {
 
 function MaintenanceDashboard({ dashboard }) {
   const workload = dashboard.workload || {}
-  const statuses = dashboard.statusCounts || {}
   return (
     <>
       <div className="dashboard-heading"><div><span className="dashboard-eyebrow">MAINTENANCE WORKSPACE</span><h1>Your assigned work</h1><p>Review your workload and follow each assigned issue through to resolution.</p></div><span className="dashboard-date"><i className="bi bi-wrench-adjustable" /> Staff workspace</span></div>
@@ -128,7 +127,27 @@ export default function DashboardPage() {
     }
   }, [])
 
-  useEffect(() => { loadDashboard() }, [loadDashboard])
+  // Fetch after the first render; the promise callbacks update state only when
+  // the request settles, avoiding a synchronous state update inside the effect.
+  useEffect(() => {
+    let active = true
+
+    fetchDashboard()
+      .then((data) => {
+        if (active) setDashboard(data)
+      })
+      .catch((requestError) => {
+        if (!active) return
+        const message = getApiError(requestError)
+        setError(message)
+        toast.error(message)
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+
+    return () => { active = false }
+  }, [])
 
   if (loading) return <div className="dashboard-loading"><span className="spinner-border text-warning" role="status" /><span>Loading your dashboard…</span></div>
   if (error) return <section className="dashboard-error"><span className="error-icon"><i className="bi bi-cloud-slash" /></span><h2>We couldn't load your dashboard</h2><p>{error}</p><button className="btn btn-campus px-4" onClick={loadDashboard}><i className="bi bi-arrow-clockwise me-2" />Try again</button></section>
