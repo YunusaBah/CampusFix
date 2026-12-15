@@ -70,3 +70,11 @@ Only active maintenance accounts are eligible. Reassignments close the previous 
 - A transition to `rejected` must include a reason of at least 10 characters in `note`. The API records the reason, rejecting user and timestamp in `rejection`.
 - Resolution and rejection records are returned with issue details, including the responsible user's name and email.
 - `resolved` and `rejected` are terminal states; they cannot be changed through the current workflow.
+
+## Comment management
+All comment routes require a valid bearer token. Students may comment on issues they reported; maintenance staff may comment on issues currently assigned to them; administrators may access all issue conversations.
+- `GET /api/v1/issues/:issueId/comments?page=1&limit=20&sort=oldest` — retrieve a paginated issue conversation. `sort` accepts `oldest` or `newest`.
+- `POST /api/v1/issues/:issueId/comments` — add a comment; body: `{ "body": "The maintenance team has been notified." }`.
+- `PATCH /api/v1/comments/:id` — edit a comment. Only its author or an administrator may edit it.
+- `DELETE /api/v1/comments/:id` — delete a comment. Only its author or an administrator may delete it.
+Comment author and issue references are assigned by the server and cannot be supplied or changed by clients. Comment text is trimmed and limited to 2–2,000 characters. Each record retains creation and update timestamps.
