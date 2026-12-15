@@ -13,17 +13,18 @@ import {
 } from "../validators/commentValidator.js";
 
 const router = Router();
-router.use(authenticate);
 
-// Issue-scoped conversation endpoints.
+// Authentication is attached only to declared endpoints. This allows unknown
+// API paths to reach the application's standard 404 handler instead of
+// returning an authentication error from a router-wide middleware.
 router.route("/issues/:issueId/comments")
-  .all(validateParams(commentIssueParamsSchema))
+  .all(authenticate, validateParams(commentIssueParamsSchema))
   .get(validateQuery(commentQuerySchema), commentController.listByIssue)
   .post(validateRequest(createCommentSchema), commentController.create);
 
 // A comment can be edited or deleted by its author or an administrator.
 router.route("/comments/:id")
-  .all(validateParams(commentParamsSchema))
+  .all(authenticate, validateParams(commentParamsSchema))
   .patch(validateRequest(updateCommentSchema), commentController.update)
   .delete(commentController.remove);
 
