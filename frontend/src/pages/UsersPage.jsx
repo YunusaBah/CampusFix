@@ -16,7 +16,7 @@ export default function UsersPage() {
     try { const result = await listUsers(Object.fromEntries(Object.entries(filters).filter(([,v]) => v !== ''))); setUsers(result.users); setPagination(result.pagination) }
     catch (error) { toast.error(getApiError(error)) } finally { setLoading(false) }
   }, [filters])
-  useEffect(() => { load() }, [load])
+  useEffect(() => { const task = window.setTimeout(() => { void load() }, 0); return () => window.clearTimeout(task) }, [load])
   const filter = (key, value) => { setLoading(true); setFilters(old => ({ ...old, [key]: value, page: 1 })) }
   const submit = async (event) => {
     event.preventDefault()
