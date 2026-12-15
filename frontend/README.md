@@ -60,3 +60,9 @@ Backend authorization remains authoritative. Hiding a page or button in React is
 ## API integration
 
 Use `VITE_API_URL` as the API base URL. Only public values may use the `VITE_` prefix because Vite embeds them into browser-delivered assets. Never place MongoDB credentials, JWT signing secrets or Cloudinary API secrets in this directory or in frontend environment variables.
+
+## Netlify deployment
+
+The repository-root `netlify.toml` configures the frontend base directory, locked-dependency install/build command, `dist` publish directory, Node.js 24.15.0 and a single-page application fallback for client-side routes.
+
+When creating the Netlify site, import the repository and use the checked-in configuration. Set `VITE_API_URL` in Netlify's environment settings to the deployed Render API URL ending in `/api/v1`. Rebuild after changing it. This value is public and must not contain credentials.
