@@ -105,3 +105,14 @@ The response metadata includes `total`, `totalPages`, `hasNextPage`, `hasPreviou
 - Cloudinary credentials remain server-side. The API signs upload and deletion requests and stores Cloudinary's HTTPS delivery URL and returned public ID in the issue's existing `image` field.
 - Replacement saves the new MongoDB reference before deleting the previous asset. If saving fails, the newly uploaded asset is cleaned up. Issue deletion also performs best-effort image cleanup.
 - Configure all three Cloudinary variables together. If absent, image operations return `503 IMAGE_STORAGE_UNAVAILABLE`.
+
+
+## API security and request limits
+- Helmet sets baseline HTTP security headers, and the API does not disclose the Express `X-Powered-By` header.
+- CORS permits only the exact frontend origin configured by `CLIENT_URL`; credentials are enabled for that origin only.
+- A global in-memory rate limit allows 120 API requests per client IP in a rolling 15-minute window. Health endpoints are excluded so hosting-platform probes remain available.
+- Registration and login retain a stricter limit of 10 attempts per client IP per 15 minutes. Both limiters return HTTP 429 with stable JSON error codes and standard `RateLimit` headers.
+- JSON request bodies are limited to 1 MB; URL-encoded bodies are limited to 16 KB and nested URL-encoded objects are disabled. Issue image raw bodies have their separate 5 MB limit.
+- Production trusts one reverse-proxy hop for client-IP resolution (Render's deployment proxy). Local development and tests do not trust forwarded IP headers.
+- Production error responses do not expose stack traces or validation details. Unexpected server errors return a generic message.
+- The default rate-limit store is process-local memory. If the API is later scaled across multiple instances, configure a shared rate-limit store so clients share one request budget.
