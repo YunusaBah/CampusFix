@@ -16,7 +16,6 @@ export default function UsersPage() {
   const [showCreate, setShowCreate] = useState(false)
 
   const load = useCallback(async () => {
-    setLoading(true)
     try {
       const params = Object.fromEntries(Object.entries(filters).filter(([, value]) => value !== ''))
       const result = await listUsers(params)
@@ -25,14 +24,14 @@ export default function UsersPage() {
     finally { setLoading(false) }
   }, [filters])
   useEffect(() => { load() }, [load])
-  const filter = (key, value) => setFilters(current => ({ ...current, [key]: value, page: 1 }))
+  const filter = (key, value) => { setLoading(true); setFilters(current => ({ ...current, [key]: value, page: 1 })) }
   const saveMaintenance = async (event) => {
     event.preventDefault()
     setSaving(true)
     try {
       await createMaintenanceUser(form)
       toast.success('Maintenance account created')
-      setForm(initialForm); setShowCreate(false); await load()
+      setForm(initialForm); setShowCreate(false); setLoading(true); await load()
     } catch (error) { toast.error(getApiError(error)) }
     finally { setSaving(false) }
   }
@@ -42,7 +41,7 @@ export default function UsersPage() {
     try {
       await updateUser(editing._id, { name: editing.name, phone: editing.phone || null, role: editing.role, isActive: editing.isActive })
       toast.success('User account updated')
-      setEditing(null); await load()
+      setEditing(null); setLoading(true); await load()
     } catch (error) { toast.error(getApiError(error)) }
     finally { setSaving(false) }
   }
