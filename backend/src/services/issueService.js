@@ -5,19 +5,14 @@ import Category from "../models/Category.js";
 import AppError from "../utils/AppError.js";
 
 const idOf = (value) => String(value?._id ?? value?.id ?? value);
-
 const canReadIssue = (issue, user) => {
   if (user.role === "admin") return true;
   if (user.role === "student") return idOf(issue.reportedBy) === idOf(user);
   return user.role === "maintenance" && issue.assignedTo && idOf(issue.assignedTo) === idOf(user);
 };
-
-const ensureValidIssueId = (issueId) => {
-  if (!mongoose.isValidObjectId(issueId)) {
-    throw new AppError("The supplied issue identifier is invalid", 400, "INVALID_IDENTIFIER");
-  }
+const ensureValidIssueId = (id) => {
+  if (!mongoose.isValidObjectId(id)) throw new AppError("The supplied issue identifier is invalid", 400, "INVALID_IDENTIFIER");
 };
-
 const ensureIssueFound = (issue) => {
   if (!issue) throw new AppError("Issue was not found", 404, "ISSUE_NOT_FOUND");
   return issue;
@@ -29,17 +24,14 @@ export const createIssueService = ({ issueModel = Issue, userModel = User, categ
     const category = await categoryModel.findOne({ _id: id, isActive: true });
     if (!category) throw new AppError("The selected category is unavailable", 422, "INVALID_CATEGORY");
   };
+
   const create = async (input, user) => {
     await ensureActiveCategory(input.category);
     return issueModel.create({
-    ...input,
-    reportedBy: user._id ?? user.id,
-    status: "pending",
-    statusHistory: [{
+      ...input,
+      reportedBy: user._id ?? user.id,
       status: "pending",
-      changedBy: user._id ?? user.id,
-      note: "Issue submitted",
-    }],
+      statusHistory: [{ status: "pending", changedBy: user._id ?? user.id, note: "Issue submitted" }],
     });
   };
 
@@ -51,49 +43,33 @@ export const createIssueService = ({ issueModel = Issue, userModel = User, categ
     if (filters.priority) query.priority = filters.priority;
     if (filters.category) query.category = filters.category;
     if (filters.search) {
-      const escaped = filters.search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const escaped = filters.search.replace(/[.*+?^\u0024{}()|[\]\\]/g, "\\$&");
       query.$or = [
         { title: { $regex: escaped, $options: "i" } },
         { description: { $regex: escaped, $options: "i" } },
         { location: { $regex: escaped, $options: "i" } },
       ];
     }
-
     const { page, limit } = filters;
     const sort = filters.sort === "oldest" ? { createdAt: 1 } : { createdAt: -1 };
     const [items, total] = await Promise.all([
-      issueModel.find(query)
-        .sort(sort)
-        .skip((page - 1) * limit)
-        .limit(limit)
-        .populate("reportedBy", "name email")
-        .populate("assignedTo", "name email")
+      issueModel.find(query).sort(sort).skip((page - 1) * limit).limit(limit)
+        .populate("reportedBy", "name email").populate("assignedTo", "name email")
         .populate("category", "name slug color icon"),
       issueModel.countDocuments(query),
     ]);
-
     return {
       issues: items,
-      pagination: {
-        page, limit, total,
-        totalPages: Math.ceil(total / limit),
-        hasNextPage: page * limit < total,
-        hasPreviousPage: page > 1,
-      },
+      pagination: { page, limit, total, totalPages: Math.ceil(total / limit), hasNextPage: page * limit < total, hasPreviousPage: page > 1 },
     };
   };
 
   const getById = async (issueId, user) => {
     ensureValidIssueId(issueId);
-    const issue = ensureIssueFound(
-      await issueModel.findById(issueId)
-        .populate("reportedBy", "name email")
-        .populate("assignedTo", "name email")
-        .populate("category", "name slug color icon")
-    );
-    if (!canReadIssue(issue, user)) {
-      throw new AppError("You do not have permission to view this issue", 403, "FORBIDDEN");
-    }
+    const issue = ensureIssueFound(await issueModel.findById(issueId)
+      .populate("reportedBy", "name email").populate("assignedTo", "name email")
+      .populate("category", "name slug color icon"));
+    if (!canReadIssue(issue, user)) throw new AppError("You do not have permission to view this issue", 403, "FORBIDDEN");
     return issue;
   };
 
@@ -121,29 +97,52 @@ export const createIssueService = ({ issueModel = Issue, userModel = User, categ
     return { id: idOf(issue) };
   };
 
-  const assign = async (issueId, maintenanceUserId, actor) => {
-    ensureValidIssueId(issueId);
-    if (!mongoose.isValidObjectId(maintenanceUserId)) {
-      throw new AppError("A valid maintenance staff identifier is required", 400, "INVALID_IDENTIFIER");
-    }
-    const issue = ensureIssueFound(await issueModel.findById(issueId));
-    const staff = await userModel.findOne({
-      _id: maintenanceUserId,
-      role: "maintenance",
-      isActive: true,
+  const assignmentWorkload = async () => {
+    const staff = await userModel.find({ role: "maintenance", isActive: true })
+      .select("name email").sort({ name: 1 }).lean();
+    const counts = await issueModel.aggregate([
+      { $match: { status: { $in: ["assigned", "in_progress"] }, assignedTo: { $ne: null } } },
+      { $group: { _id: "$assignedTo", activeIssues: { $sum: 1 }, inProgress: { $sum: { $cond: [{ $eq: ["$status", "in_progress"] }, 1, 0] } }, assigned: { $sum: { $cond: [{ $eq: ["$status", "assigned"] }, 1, 0] } } } },
+    ]);
+    const byStaff = new Map(counts.map((item) => [idOf(item._id), item]));
+    return staff.map((member) => {
+      const workload = byStaff.get(idOf(member._id));
+      return { staff: member, activeIssues: workload?.activeIssues ?? 0, assigned: workload?.assigned ?? 0, inProgress: workload?.inProgress ?? 0 };
     });
-    if (!staff) {
-      throw new AppError("An active maintenance staff account was not found", 404, "MAINTENANCE_USER_NOT_FOUND");
-    }
+  };
+
+  const assign = async (issueId, maintenanceUserId, actor, note = "") => {
+    ensureValidIssueId(issueId);
+    if (!mongoose.isValidObjectId(maintenanceUserId)) throw new AppError("A valid maintenance staff identifier is required", 400, "INVALID_IDENTIFIER");
+    const issue = ensureIssueFound(await issueModel.findById(issueId));
+    const staff = await userModel.findOne({ _id: maintenanceUserId, role: "maintenance", isActive: true });
+    if (!staff) throw new AppError("An active maintenance staff account was not found", 404, "MAINTENANCE_USER_NOT_FOUND");
     if (!["pending", "under_review", "assigned"].includes(issue.status)) {
-      throw new AppError("Only pending or reviewed issues can be assigned", 409, "INVALID_ISSUE_STATE");
+      throw new AppError("Only pending, reviewed or already assigned issues can be assigned", 409, "INVALID_ISSUE_STATE");
+    }
+    if (issue.status === "assigned" && issue.assignedTo && idOf(issue.assignedTo) === idOf(staff)) {
+      throw new AppError("This issue is already assigned to that staff member", 409, "ALREADY_ASSIGNED");
+    }
+
+    const now = new Date();
+    const currentAssignment = issue.assignmentHistory?.at(-1);
+    if (issue.assignedTo && currentAssignment && !currentAssignment.releasedAt) {
+      currentAssignment.releasedAt = now;
+      currentAssignment.releasedBy = actor._id ?? actor.id;
+      currentAssignment.releaseNote = "Reassigned to another maintenance staff member";
     }
     issue.assignedTo = staff._id;
     issue.status = "assigned";
+    issue.assignmentHistory.push({
+      assignedTo: staff._id,
+      assignedBy: actor._id ?? actor.id,
+      assignedAt: now,
+      note,
+    });
     issue.statusHistory.push({
       status: "assigned",
       changedBy: actor._id ?? actor.id,
-      note: "Issue assigned to maintenance staff",
+      note: note || (currentAssignment ? "Issue reassigned to maintenance staff" : "Issue assigned to maintenance staff"),
     });
     await issue.save();
     return issue;
@@ -161,34 +160,29 @@ export const createIssueService = ({ issueModel = Issue, userModel = User, categ
       rejected: [],
     };
     if (!allowedTransitions[issue.status]?.includes(status)) {
-      throw new AppError(
-        `Cannot change issue status from ${issue.status} to ${status}`,
-        409,
-        "INVALID_STATUS_TRANSITION"
-      );
+      throw new AppError(`Cannot change issue status from ${issue.status} to ${status}`, 409, "INVALID_STATUS_TRANSITION");
     }
-
     const isAdmin = user.role === "admin";
-    const isAssignedStaff = user.role === "maintenance"
-      && issue.assignedTo
-      && idOf(issue.assignedTo) === idOf(user);
-    if (!isAdmin && !isAssignedStaff) {
-      throw new AppError("Only an administrator or the assigned maintenance staff can update status", 403, "FORBIDDEN");
-    }
-    if (!isAdmin && !["in_progress", "resolved"].includes(status)) {
-      throw new AppError("Maintenance staff cannot perform this status transition", 403, "FORBIDDEN");
-    }
+    const isAssignedStaff = user.role === "maintenance" && issue.assignedTo && idOf(issue.assignedTo) === idOf(user);
+    if (!isAdmin && !isAssignedStaff) throw new AppError("Only an administrator or the assigned maintenance staff can update status", 403, "FORBIDDEN");
+    if (!isAdmin && !["in_progress", "resolved"].includes(status)) throw new AppError("Maintenance staff cannot perform this status transition", 403, "FORBIDDEN");
 
     issue.status = status;
-    // Returning work to review releases the previous assignee so it cannot
-    // remain visible in a maintenance user's active queue.
-    if (status === "under_review") issue.assignedTo = null;
+    if (status === "under_review" && issue.assignedTo) {
+      const currentAssignment = issue.assignmentHistory?.at(-1);
+      if (currentAssignment && !currentAssignment.releasedAt) {
+        currentAssignment.releasedAt = new Date();
+        currentAssignment.releasedBy = user._id ?? user.id;
+        currentAssignment.releaseNote = note || "Assignment released for reassessment";
+      }
+      issue.assignedTo = null;
+    }
     issue.statusHistory.push({ status, changedBy: user._id ?? user.id, note });
     await issue.save();
     return issue;
   };
 
-  return Object.freeze({ create, list, getById, update, remove, assign, updateStatus });
+  return Object.freeze({ create, list, getById, update, remove, assign, updateStatus, assignmentWorkload });
 };
 
 const issueService = createIssueService();

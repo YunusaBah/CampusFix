@@ -18,6 +18,7 @@ const makeIssue = (overrides = {}) => ({
   reportedBy: reporter._id,
   assignedTo: null,
   statusHistory: [],
+  assignmentHistory: [],
   save: async function () { return this; },
   deleteOne: async () => undefined,
   ...overrides,
