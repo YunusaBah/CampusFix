@@ -13,12 +13,11 @@ export default function UsersPage() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const load = useCallback(async () => {
-    setLoading(true)
     try { const result = await listUsers(Object.fromEntries(Object.entries(filters).filter(([,v]) => v !== ''))); setUsers(result.users); setPagination(result.pagination) }
     catch (error) { toast.error(getApiError(error)) } finally { setLoading(false) }
   }, [filters])
   useEffect(() => { load() }, [load])
-  const filter = (key, value) => setFilters(old => ({ ...old, [key]: value, page: 1 }))
+  const filter = (key, value) => { setLoading(true); setFilters(old => ({ ...old, [key]: value, page: 1 })) }
   const submit = async (event) => {
     event.preventDefault()
     if (form.name.trim().length < 2) return toast.error('Enter a name with at least 2 characters')
