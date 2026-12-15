@@ -10,6 +10,15 @@ const environmentSchema = z.object({
   JWT_SECRET: z.string().min(32, "JWT_SECRET must contain at least 32 characters"),
   JWT_EXPIRES_IN: z.string().min(2).default("1d"),
   CLIENT_URL: z.string().url("CLIENT_URL must be a valid URL"),
+  CLOUDINARY_CLOUD_NAME: z.string().trim().min(1).optional(),
+  CLOUDINARY_API_KEY: z.string().trim().min(1).optional(),
+  CLOUDINARY_API_SECRET: z.string().min(1).optional(),
+}).superRefine((value, context) => {
+  const values = [value.CLOUDINARY_CLOUD_NAME, value.CLOUDINARY_API_KEY, value.CLOUDINARY_API_SECRET];
+  const count = values.filter(Boolean).length;
+  if (count !== 0 && count !== values.length) {
+    context.addIssue({ code: "custom", path: ["CLOUDINARY_CLOUD_NAME"], message: "Configure all three Cloudinary credentials together" });
+  }
 });
 export const parseEnvironment = (source) => environmentSchema.safeParse(source);
 const result = parseEnvironment(process.env);

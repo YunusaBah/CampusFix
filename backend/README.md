@@ -22,7 +22,7 @@ Never commit `.env` or share database credentials.
 | PORT | HTTP port (defaults to 5000) |
 | MONGODB_URI | MongoDB connection URI |
 | JWT_SECRET | Random secret reserved for signing authentication tokens |
-| CLIENT_URL | Exact frontend origin permitted by CORS |
+| CLIENT_URL | Exact frontend origin permitted by CORS |\n| CLOUDINARY_CLOUD_NAME | Cloudinary cloud name (optional; configure with both credentials below) |\n| CLOUDINARY_API_KEY | Cloudinary API key (server-side only) |\n| CLOUDINARY_API_SECRET | Cloudinary API secret (server-side only; never expose to React) |
 
 ## Health endpoints
 - `GET /api/v1/health/live` — confirms that the HTTP process responds.
@@ -95,3 +95,13 @@ The issue list accepts the following validated query parameters:
 - `sortBy` — `createdAt`, `updatedAt`, `priority`, or `ticketNumber`; `sortOrder` accepts `asc` or `desc`.
 - The legacy `sort=newest|oldest` parameter remains supported for existing clients.
 The response metadata includes `total`, `totalPages`, `hasNextPage`, `hasPreviousPage`, `nextPage`, and `previousPage`. Results always remain scoped to the authenticated student's reports or the maintenance user's assignments; administrators can search all issues.
+
+
+## Issue image uploads (Cloudinary)
+- `POST /api/v1/issues/:id/image` — upload or replace an issue image. Send the image bytes as the raw request body with `Content-Type: image/jpeg`, `image/png`, or `image/webp`; maximum size is 5 MB.
+- `DELETE /api/v1/issues/:id/image` — remove the current image.
+- Students may upload/remove images only on their own pending issues. Administrators may manage images on any issue; maintenance accounts cannot change images.
+- The backend validates the file signature as well as the declared media type. SVG, GIF, documents, arbitrary URLs and client-provided Cloudinary public IDs are rejected.
+- Cloudinary credentials remain server-side. The API signs upload and deletion requests and stores Cloudinary's HTTPS delivery URL and returned public ID in the issue's existing `image` field.
+- Replacement saves the new MongoDB reference before deleting the previous asset. If saving fails, the newly uploaded asset is cleaned up. Issue deletion also performs best-effort image cleanup.
+- Configure all three Cloudinary variables together. If absent, image operations return `503 IMAGE_STORAGE_UNAVAILABLE`.

@@ -3,6 +3,7 @@ import Issue from "../models/Issue.js";
 import User from "../models/User.js";
 import Category from "../models/Category.js";
 import AppError from "../utils/AppError.js";
+import cloudinaryService from "./cloudinaryService.js";
 
 const idOf = (value) => String(value?._id ?? value?.id ?? value);
 const canReadIssue = (issue, user) => {
@@ -18,7 +19,7 @@ const ensureIssueFound = (issue) => {
   return issue;
 };
 
-export const createIssueService = ({ issueModel = Issue, userModel = User, categoryModel = Category } = {}) => {
+export const createIssueService = ({ issueModel = Issue, userModel = User, categoryModel = Category, imageStorage = cloudinaryService } = {}) => {
   const ensureActiveCategory = async (id) => {
     if (!mongoose.isValidObjectId(id)) throw new AppError("A valid issue category is required", 422, "INVALID_CATEGORY");
     const category = await categoryModel.findOne({ _id: id, isActive: true });
@@ -124,6 +125,11 @@ export const createIssueService = ({ issueModel = Issue, userModel = User, categ
       throw new AppError("You cannot delete this issue", 403, "FORBIDDEN");
     }
     await issue.deleteOne();
+    // Remove the remote image only after the issue deletion succeeds.
+    if (issue.image?.publicId) {
+      try { await imageStorage.deleteAsset(issue.image.publicId); }
+      catch (error) { console.error("Failed to clean up Cloudinary image for deleted issue:", error.message); }
+    }
     return { id: idOf(issue) };
   };
 

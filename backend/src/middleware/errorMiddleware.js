@@ -34,6 +34,11 @@ const errorMiddleware = (error, req, res, next) => {
     normalizedError = new AppError(`${field} already exists`, 409, "DUPLICATE_RESOURCE");
   }
 
+  // Convert raw image-body limit failures into a stable client error.
+  if (error?.type === "entity.too.large") {
+    normalizedError = new AppError("Image exceeds the 5 MB upload limit", 413, "PAYLOAD_TOO_LARGE");
+  }
+
   // CORS rejects an origin that is not permitted by the configured policy.
   if (error?.message === "Not allowed by CORS") {
     normalizedError = new AppError("This origin is not allowed to access the API", 403, "CORS_ORIGIN_DENIED");
