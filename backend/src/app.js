@@ -9,6 +9,7 @@ import issueRoutes from "./routes/issueRoutes.js";
 import userManagementRoutes from "./routes/userManagementRoutes.js";
 import categoryRoutes from "./routes/categoryRoutes.js";
 import commentRoutes from "./routes/commentRoutes.js";
+import dashboardRoutes from "./routes/dashboardRoutes.js";
 import notFoundMiddleware from "./middleware/notFoundMiddleware.js";
 import errorMiddleware from "./middleware/errorMiddleware.js";
 
@@ -32,6 +33,8 @@ app.use("/api/v1/issues", issueRoutes);
 // Comment threads are nested under issues for reading/creation and addressed
 // directly by comment ID for editing/deletion.
 app.use("/api/v1", commentRoutes);
+// Authenticated, role-scoped dashboard summaries.
+app.use("/api/v1/dashboard", dashboardRoutes);
 // Administrative account directory and lifecycle controls.
 app.use("/api/v1/users", userManagementRoutes);
 app.use("/api/v1/categories", categoryRoutes);

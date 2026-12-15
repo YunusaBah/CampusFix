@@ -78,3 +78,10 @@ All comment routes require a valid bearer token. Students may comment on issues 
 - `PATCH /api/v1/comments/:id` — edit a comment. Only its author or an administrator may edit it.
 - `DELETE /api/v1/comments/:id` — delete a comment. Only its author or an administrator may delete it.
 Comment author and issue references are assigned by the server and cannot be supplied or changed by clients. Comment text is trimmed and limited to 2–2,000 characters. Each record retains creation and update timestamps.
+
+## Role-based dashboards
+- `GET /api/v1/dashboard` — returns a dashboard summary based only on the authenticated account; clients cannot select another account or role.
+- Students receive their own issue totals, status and priority counts, and five most recent reports.
+- Administrators receive global issue totals, status and priority counts, category breakdown, five most recent issues, active maintenance staff count, and open-work total.
+- Maintenance staff receive counts and recent issues currently assigned to their account, including assigned, in-progress, resolved, and rejected workload totals.
+- All status and priority buckets are returned with zero values when empty. Dashboard summaries are generated with grouped MongoDB aggregation and recent issue queries; no dashboard endpoint exposes another user's private issue list.
