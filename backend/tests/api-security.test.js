@@ -24,6 +24,31 @@ test("API responses include baseline Helmet security headers and hide Express fi
   assert.equal(response.headers.get("x-frame-options"), "SAMEORIGIN");
   assert.equal(response.headers.get("x-powered-by"), null);
 });
+test("CORS allows the stable CampusFix Pages domain and deployment-specific Pages hostnames", async () => {
+  for (const origin of [
+    "https://campusfix-utg.pages.dev",
+    "https://d049e698.campusfix-utg.pages.dev",
+    "https://6ab76e26.campusfix-utg.pages.dev",
+  ]) {
+    const response = await fetch(`${apiBaseUrl}/api/v1/health/live`, { headers: { Origin: origin } });
+    assert.equal(response.status, 200, `expected ${origin} to be allowed`);
+    assert.equal(response.headers.get("access-control-allow-origin"), origin);
+  }
+});
+test("CORS preflight permits authenticated JSON requests from a deployment-specific Pages hostname", async () => {
+  const origin = "https://6ab76e26.campusfix-utg.pages.dev";
+  const response = await fetch(`${apiBaseUrl}/api/v1/users/maintenance`, {
+    method: "OPTIONS",
+    headers: {
+      Origin: origin,
+      "Access-Control-Request-Method": "POST",
+      "Access-Control-Request-Headers": "authorization,content-type",
+    },
+  });
+  assert.equal(response.status, 204);
+  assert.equal(response.headers.get("access-control-allow-origin"), origin);
+  assert.match(response.headers.get("access-control-allow-methods") || "", /POST/);
+});
 test("CORS rejects an unapproved browser origin", async () => {
   const response = await fetch(`${apiBaseUrl}/api/v1/health/live`, { headers: { Origin: "https://untrusted.example" } });
   const body = await response.json();
