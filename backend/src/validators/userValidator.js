@@ -1,6 +1,17 @@
 import { z } from "zod";
-const objectId = z.string().regex(/^[a-f\d]{24}$/i, "A valid user identifier is required");
+const objectId = z.string().regex(/^[a-f\\d]{24}$/i, "A valid user identifier is required");
+const passwordSchema = z.string().min(8, "Password must contain at least 8 characters")
+  .max(72, "Password must not exceed 72 characters")
+  .refine((value) => Buffer.byteLength(value, "utf8") <= 72, {
+    message: "Password must not exceed 72 UTF-8 bytes",
+  });
 export const userParamsSchema = z.object({ id: objectId }).strict();
+export const createMaintenanceUserSchema = z.object({
+  name: z.string().trim().min(2).max(80),
+  email: z.string().trim().email().max(254).transform((value) => value.toLowerCase()),
+  password: passwordSchema,
+  phone: z.string().trim().max(25).optional().or(z.literal("")),
+}).strict();
 export const updateManagedUserSchema = z.object({
   name: z.string().trim().min(2).max(80).optional(),
   phone: z.string().trim().max(25).nullable().optional(),
