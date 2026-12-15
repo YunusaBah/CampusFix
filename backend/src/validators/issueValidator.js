@@ -2,6 +2,13 @@ import { z } from "zod";
 import { ISSUE_PRIORITIES, ISSUE_STATUSES } from "../models/Issue.js";
 
 const objectIdSchema = z.string().regex(/^[a-f\d]{24}$/i, "A valid resource ID is required");
+const dateOnlySchema = z.string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Use the YYYY-MM-DD date format")
+  .refine((value) => {
+    const parsed = new Date(value + "T00:00:00.000Z");
+    return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+  }, "Provide a valid calendar date");
+
 const issueFields = {
   title: z.string().trim().min(5).max(120),
   description: z.string().trim().min(20).max(5000),
@@ -32,11 +39,20 @@ export const assignIssueSchema = z.object({
 }).strict();
 export const issueParamsSchema = z.object({ id: objectIdSchema }).strict();
 export const issueQuerySchema = z.object({
-  page: z.coerce.number().int().min(1).default(1),
+  page: z.coerce.number().int().min(1).max(1_000_000).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(10),
   status: z.enum(ISSUE_STATUSES).optional(),
   priority: z.enum(ISSUE_PRIORITIES).optional(),
   category: objectIdSchema.optional(),
   search: z.string().trim().min(1).max(100).optional(),
-  sort: z.enum(["newest", "oldest"]).default("newest"),
-}).strict();
+  dateFrom: dateOnlySchema.optional(),
+  dateTo: dateOnlySchema.optional(),
+  // Keep legacy sort values working while supporting explicit field/direction.
+  sort: z.enum(["newest", "oldest"]).optional(),
+  sortBy: z.enum(["createdAt", "updatedAt", "priority", "ticketNumber"]).default("createdAt"),
+  sortOrder: z.enum(["asc", "desc"]).optional(),
+}).strict().superRefine((value, context) => {
+  if (value.dateFrom && value.dateTo && value.dateFrom > value.dateTo) {
+    context.addIssue({ code: "custom", path: ["dateTo"], message: "dateTo must be on or after dateFrom" });
+  }
+});

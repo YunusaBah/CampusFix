@@ -85,3 +85,13 @@ Comment author and issue references are assigned by the server and cannot be sup
 - Administrators receive global issue totals, status and priority counts, category breakdown, five most recent issues, active maintenance staff count, and open-work total.
 - Maintenance staff receive counts and recent issues currently assigned to their account, including assigned, in-progress, resolved, and rejected workload totals.
 - All status and priority buckets are returned with zero values when empty. Dashboard summaries are generated with grouped MongoDB aggregation and recent issue queries; no dashboard endpoint exposes another user's private issue list.
+
+### Issue search, filters and pagination
+The issue list accepts the following validated query parameters:
+- `page` and `limit` — 1-based page number and page size (1–100; page numbers are bounded).
+- `search` — case-insensitive literal search across ticket number, title, description and location. Search operators are escaped and cannot inject regular expressions.
+- `status`, `priority`, and `category` — combine workflow, priority and category filters.
+- `dateFrom` and `dateTo` — optional inclusive UTC calendar-day bounds against issue creation time; the end date includes the full day.
+- `sortBy` — `createdAt`, `updatedAt`, `priority`, or `ticketNumber`; `sortOrder` accepts `asc` or `desc`.
+- The legacy `sort=newest|oldest` parameter remains supported for existing clients.
+The response metadata includes `total`, `totalPages`, `hasNextPage`, `hasPreviousPage`, `nextPage`, and `previousPage`. Results always remain scoped to the authenticated student's reports or the maintenance user's assignments; administrators can search all issues.
