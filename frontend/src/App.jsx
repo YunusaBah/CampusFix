@@ -14,7 +14,7 @@ import DashboardLayout from './components/DashboardLayout.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 import './App.css'
 import './components/IssuePages.css'
-import './MobileExperience.css'
+import './MobileExperience.css'\nimport './DarkTheme.css'
 
 /** Sends a signed-in visitor to the role-aware workspace. */
 function RoleHomeRedirect() {
