@@ -1,0 +1,495 @@
+/*
+ * CampusFix responsive design system.
+ * Desktop keeps the established sidebar; phones use a persistent role-aware
+ * bottom navigation with touch-friendly targets and safe-area spacing.
+ */
+:root {
+  --campus-orange: #e87516;
+  --campus-orange-dark: #bd4e0b;
+  --campus-orange-soft: #fff0df;
+  --campus-gold: #ffbd3d;
+  --campus-ink: #191816;
+  --campus-text: #292722;
+  --campus-muted: #77736d;
+  --campus-paper: #fffefa;
+  --campus-page: #f7f6f3;
+  --campus-border: #eae5dc;
+  --campus-focus: 0 0 0 3px rgb(232 117 22 / 16%);
+  --campus-radius: 12px;
+}
+
+html {
+  min-width: 320px;
+  width: 100%;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-width: 320px;
+  width: 100%;
+  overflow-x: clip;
+  color: var(--campus-text);
+  background: var(--campus-page);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#root,
+.dashboard-shell,
+.dashboard-main {
+  min-width: 0;
+  width: 100%;
+}
+
+.dashboard-main {
+  min-width: 0;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
+.form-control,
+.form-select,
+input,
+select,
+textarea {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.form-control,
+.form-select,
+.auth-form-wrap .form-control,
+.issue-filters .form-control,
+.issue-filters .form-select,
+.admin-management-form .form-control,
+.admin-management-filters .form-control,
+.admin-management-filters .form-select {
+  min-height: 48px;
+  font-size: 16px !important;
+  line-height: 1.4;
+}
+
+textarea.form-control {
+  min-height: 140px;
+  resize: vertical;
+}
+
+.form-label,
+.auth-form-wrap .form-label,
+.admin-management-form label {
+  color: #49443d;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.form-control:focus,
+.form-select:focus,
+.auth-form-wrap .form-control:focus {
+  border-color: var(--campus-orange);
+  box-shadow: var(--campus-focus);
+}
+
+.btn,
+button {
+  touch-action: manipulation;
+}
+
+.btn {
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.dashboard-content {
+  width: 100%;
+  min-width: 0;
+}
+
+.dashboard-panel,
+.metric-card,
+.issue-list-panel,
+.issue-form-panel,
+.issue-detail-card,
+.issue-comments,
+.issue-timeline {
+  min-width: 0;
+  border-radius: var(--campus-radius);
+}
+
+.dashboard-heading h1 {
+  line-height: 1.18;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-heading p,
+.panel-heading p {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.mobile-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .dashboard-shell {
+    display: block;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  .dashboard-sidebar {
+    display: none !important;
+  }
+
+  .dashboard-main {
+    width: 100% !important;
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0 !important;
+    padding: 0;
+  }
+
+  .dashboard-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    height: 64px;
+    padding: 0 16px;
+    background: rgb(255 254 250 / 94%);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+
+  .topbar-context {
+    min-width: 0;
+    gap: 8px;
+  }
+
+  .topbar-context > span:last-child,
+  .topbar-divider {
+    display: none;
+  }
+
+  .topbar-mobile-brand {
+    display: inline;
+    color: var(--campus-ink);
+    font-size: 19px;
+    font-weight: 850;
+    letter-spacing: -.6px;
+  }
+
+  .topbar-account {
+    gap: 8px;
+  }
+
+  .account-avatar {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 auto;
+    font-size: 14px;
+  }
+
+  .account-copy {
+    display: none;
+  }
+
+  .topbar-logout {
+    width: 40px;
+    height: 40px;
+    margin-left: 0;
+    border-radius: 10px;
+    font-size: 16px;
+  }
+
+  .dashboard-content {
+    padding: 25px 16px calc(104px + env(safe-area-inset-bottom));
+  }
+
+  .dashboard-heading {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .dashboard-heading > div {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .dashboard-heading h1 {
+    margin-top: 7px;
+    font-size: clamp(25px, 7vw, 32px);
+    letter-spacing: -.9px;
+  }
+
+  .dashboard-heading p {
+    max-width: 58ch;
+    font-size: 14px;
+  }
+
+  .dashboard-date {
+    font-size: 12px;
+  }
+
+  .metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .metric-card {
+    min-height: 132px;
+    padding: 14px;
+  }
+
+  .metric-label,
+  .metric-helper {
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  .metric-value {
+    font-size: 25px;
+  }
+
+  .dashboard-two-column {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .dashboard-panel,
+  .issue-list-panel,
+  .issue-form-panel,
+  .issue-detail-card,
+  .issue-comments,
+  .issue-timeline,
+  .admin-management-panel {
+    width: 100%;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+
+  .panel-heading {
+    align-items: flex-start;
+  }
+
+  .panel-heading h2 {
+    font-size: 16px;
+  }
+
+  .panel-heading p {
+    font-size: 12px;
+  }
+
+  .recent-issue-row {
+    min-width: 0;
+    gap: 9px;
+  }
+
+  .issue-row-main strong {
+    font-size: 13px;
+  }
+
+  .issue-row-main > span {
+    font-size: 11px;
+  }
+
+  .issue-status {
+    font-size: 10px;
+  }
+
+  .issue-filters,
+  .admin-management-filters,
+  .admin-management-form,
+  .category-form {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .admin-management-form > div {
+    grid-column: auto;
+  }
+
+  .issue-filters .form-control,
+  .issue-filters .form-select,
+  .admin-management-filters .form-control,
+  .admin-management-filters .form-select {
+    width: 100%;
+  }
+
+  .issue-form-actions,
+  .issue-pagination {
+    align-items: stretch;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .issue-form-actions > *,
+  .issue-pagination > * {
+    max-width: 100%;
+  }
+
+  .issue-form-actions .btn {
+    flex: 1 1 130px;
+  }
+
+  .issue-table,
+  .admin-management-panel .table {
+    min-width: 620px;
+  }
+
+  .dashboard-panel:has(.table),
+  .admin-management-panel:has(.table),
+  .issue-list-panel:has(.table) {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .issue-state {
+    min-height: 180px;
+    padding-inline: 8px;
+    font-size: 13px;
+  }
+
+  .auth-page {
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  .auth-panel {
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 20px 20px calc(28px + env(safe-area-inset-bottom));
+  }
+
+  .auth-form-wrap {
+    width: 100%;
+    max-width: 440px;
+    margin-inline: auto;
+  }
+
+  .auth-form-wrap h2 {
+    font-size: clamp(28px, 8vw, 34px);
+  }
+
+  .auth-form-wrap .form-control {
+    min-height: 50px;
+    font-size: 16px !important;
+  }
+
+  .mobile-bottom-nav {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: stretch;
+    justify-content: space-around;
+    gap: 4px;
+    min-height: 66px;
+    padding: 7px 8px calc(7px + env(safe-area-inset-bottom));
+    border-top: 1px solid rgb(234 229 220 / 92%);
+    background: rgb(255 254 250 / 97%);
+    box-shadow: 0 -8px 28px rgb(35 29 20 / 8%);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+  }
+
+  .mobile-bottom-nav-link {
+    display: flex;
+    min-width: 0;
+    min-height: 52px;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 5px 2px;
+    border-radius: 11px;
+    color: #817a70;
+    text-decoration: none;
+    font-size: 10px;
+    font-weight: 650;
+    line-height: 1.15;
+    transition: color .15s ease, background-color .15s ease;
+  }
+
+  .mobile-bottom-nav-link i {
+    font-size: 19px;
+    line-height: 1;
+  }
+
+  .mobile-bottom-nav-link span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mobile-bottom-nav-link.active {
+    background: var(--campus-orange-soft);
+    color: var(--campus-orange-dark);
+  }
+
+  .mobile-bottom-nav-link:focus-visible,
+  .topbar-logout:focus-visible,
+  .btn:focus-visible {
+    outline: 3px solid rgb(232 117 22 / 35%);
+    outline-offset: 2px;
+  }
+}
+
+@media (max-width: 420px) {
+  .dashboard-content {
+    padding-right: 13px;
+    padding-left: 13px;
+  }
+
+  .dashboard-topbar {
+    padding-right: 13px;
+    padding-left: 13px;
+  }
+
+  .dashboard-heading h1 {
+    font-size: 26px;
+  }
+
+  .metric-card {
+    min-height: 124px;
+    padding: 12px;
+  }
+
+  .metric-value {
+    font-size: 23px;
+  }
+
+  .dashboard-panel,
+  .issue-list-panel,
+  .issue-form-panel,
+  .issue-detail-card,
+  .issue-comments,
+  .issue-timeline,
+  .admin-management-panel {
+    padding: 13px;
+  }
+
+  .mobile-bottom-nav-link {
+    font-size: 9px;
+  }
+
+  .mobile-bottom-nav-link i {
+    font-size: 18px;
+  }
+}

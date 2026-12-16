@@ -13,6 +13,7 @@ import DashboardLayout from './components/DashboardLayout.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 import './App.css'
 import './components/IssuePages.css'
+import './MobileExperience.css'
 
 function RoleHomeRedirect() {
   const { user } = useAuth()
