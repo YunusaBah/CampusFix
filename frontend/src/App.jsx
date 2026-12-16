@@ -17,11 +17,14 @@ import './components/IssuePages.css'
 import './MobileExperience.css'
 import './DarkTheme.css'
 
+// Redirects visitors according to whether a valid user session exists.
 function RoleHomeRedirect() {
   const { user } = useAuth()
   if (!user) return <Navigate to="/login" replace />
   return <Navigate to="/app" replace />
 }
+
+// Defines the page map. Admin-only pages are guarded by role as well as login.
 function AppRoutes() {
   return <Routes>
     <Route path="/" element={<RoleHomeRedirect />} />
@@ -39,6 +42,17 @@ function AppRoutes() {
     <Route path="*" element={<Navigate to="/" replace />} />
   </Routes>
 }
+
 export default function App() {
-  return (\n    <ThemeProvider>\n      <BrowserRouter>\n        <AuthProvider>\n          <Toaster position="top-right" toastOptions={{ duration: 3500 }} />\n          <AppRoutes />\n        </AuthProvider>\n      </BrowserRouter>\n    </ThemeProvider>\n  )
+  // Providers make authentication and appearance preferences available globally.
+  return (
+    <ThemeProvider>
+      <BrowserRouter>
+        <AuthProvider>
+          <Toaster position="top-right" toastOptions={{ duration: 3500 }} />
+          <AppRoutes />
+        </AuthProvider>
+      </BrowserRouter>
+    </ThemeProvider>
+  )
 }
