@@ -306,3 +306,45 @@ Do not claim a test passed until you have personally completed it in the live en
 - Add email notifications and richer audit history in a later iteration.
 - Add automated browser-level tests for mobile layouts and the complete three-role workflow.
 - Consider a refresh-token/session strategy and stronger token storage controls before handling sensitive production data.
+
+
+## 17. Reading and explaining source code
+
+Every source file belongs to a layer. Start with its imports, then identify its exported function/class and follow the data it receives.
+
+- **Routes** declare the HTTP method, URL, middleware and controller. They do not own the business rules.
+- **Middleware** runs before a controller. Authentication verifies the JWT; authorization checks the user's role; validators reject malformed or unexpected input.
+- **Controllers** read route parameters/body/query values, call a service, and return an HTTP response.
+- **Services** perform the business operation and enforce workflow rules before using a model.
+- **Models** define document fields, types, defaults, validation, indexes and references.
+- **React pages** manage screen-level state, load data, respond to user events and render JSX.
+- **Components** are reusable pieces of UI such as navigation, layout or a protected route.
+- **Context modules** share application-wide state such as the signed-in user or selected theme.
+- **Frontend services** group Axios calls by resource so pages do not build URLs manually.
+- **CSS files** style components and provide responsive and theme-specific appearance.
+- **Tests** describe expected behaviour and protect it from regressions.
+
+For a “what happens when I click this?” question, trace the button's `onClick` or form's `onSubmit` → page handler → frontend service → API route → middleware → controller → service → model → JSON response → React state update.
+
+## 18. Important environment variables
+
+| Variable | Host | Purpose |
+|---|---|---|
+| `MONGODB_URI` | Render | Private MongoDB Atlas connection string. |
+| `JWT_SECRET` | Render | Secret used to sign and verify access tokens. |
+| `JWT_EXPIRES_IN` | Render | Access-token lifetime. |
+| `NODE_ENV` | Render | Enables production configuration. |
+| `CLIENT_URL` | Render | Configured frontend origin for CORS. |
+| `PORT` | Render | Port supplied by the hosting platform. |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Render | Optional image storage integration; all three must be set together. |
+| `VITE_API_URL` | Cloudflare Pages | Public API base URL compiled into the browser build. |
+
+Only public configuration such as `VITE_API_URL` belongs in the frontend. Never place the database URI, JWT secret or Cloudinary secret in a `VITE_*` variable.
+
+## 19. Final interface notes
+
+The signed-in top bar contains the moon/sun theme button. The selected theme is stored in browser local storage and survives refresh on that browser. Mobile users see role-specific bottom navigation; desktop users retain the sidebar. Inputs remain clearly labelled and use accessible validation, but long explanatory paragraphs have been removed from working pages. Input surfaces are lightly transparent in light mode and use a matching dark surface in dark mode.
+
+## 20. Source-comment convention
+
+Short purpose comments are placed around important application boundaries and non-obvious decisions. Comments explain **why** a check exists or **what responsibility** a module owns; they intentionally do not repeat every obvious JavaScript statement. Use this guide as the file-by-file map, then follow the actual function calls in the source when preparing to present.
