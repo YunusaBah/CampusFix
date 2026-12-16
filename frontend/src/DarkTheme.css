@@ -48,3 +48,42 @@
 .theme-toggle:hover {color:var(--campus-orange-dark);border-color:var(--campus-orange)}
 .theme-toggle:focus-visible {outline:3px solid rgb(232 117 22 / 30%);outline-offset:2px}
 @media(max-width:760px){.topbar-account{gap:7px}.theme-toggle{width:38px;height:38px}}
+
+/* Soft, translucent controls: visible against the page without heavy filled boxes. */
+.form-control,.form-select,
+.auth-form-wrap input,.auth-form-wrap select,.auth-form-wrap textarea,
+.admin-management-form input,.admin-management-form select,.admin-management-form textarea {
+  background-color: rgb(255 255 255 / 62%);
+  border-color: rgb(125 112 96 / 24%);
+  color: #39342d;
+  transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.form-control::placeholder,.auth-form-wrap input::placeholder,
+.auth-form-wrap textarea::placeholder { color: #9a9287; opacity: .82; }
+.form-control:focus,.form-select:focus,
+.auth-form-wrap input:focus,.auth-form-wrap textarea:focus {
+  background-color: rgb(255 255 255 / 90%);
+}
+:root[data-theme='dark'] .form-control,
+:root[data-theme='dark'] .form-select,
+:root[data-theme='dark'] .auth-form-wrap input,
+:root[data-theme='dark'] .auth-form-wrap select,
+:root[data-theme='dark'] .auth-form-wrap textarea,
+:root[data-theme='dark'] .admin-management-form input,
+:root[data-theme='dark'] .admin-management-form select,
+:root[data-theme='dark'] .admin-management-form textarea {
+  background-color: rgb(50 45 38 / 76%);
+  border-color: rgb(202 183 157 / 24%);
+  color: #f0e9df;
+}
+:root[data-theme='dark'] .form-control::placeholder,
+:root[data-theme='dark'] .auth-form-wrap input::placeholder,
+:root[data-theme='dark'] .auth-form-wrap textarea::placeholder { color: #a99e8e; }
+/* Keep functional labels and validation, remove long explanatory copy from forms and work pages. */
+.auth-form-wrap .form-intro,
+.auth-form-wrap .security-note,
+.auth-form-wrap .form-kicker,
+.auth-story .story-copy p,
+.auth-story .story-footer span:last-child,
+.dashboard-heading > div > p,
+.panel-heading > div > p { display: none !important; }
