@@ -1,23 +1,26 @@
-import { NavLink, Outlet } from 'react-router-dom'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 
 const roleLabels = { student: 'Student portal', admin: 'Administration', maintenance: 'Maintenance team' }
 
 function MobileBottomNavigation({ role }) {
+  const { pathname } = useLocation()
   const items = [
-    { to: '/app', label: 'Home', icon: 'bi-house-door-fill', end: true },
+    { to: '/app', label: 'Home', icon: 'bi-house-door-fill', end: true, isActive: (path) => path === '/app' },
     {
       to: '/app/issues',
       label: role === 'student' ? 'My reports' : role === 'admin' ? 'All issues' : 'My work',
       icon: 'bi-clipboard2-check',
+      end: true,
+      isActive: (path) => path === '/app/issues' || (path.startsWith('/app/issues/') && path !== '/app/issues/new'),
     },
     ...(role === 'student'
-      ? [{ to: '/app/issues/new', label: 'Report', icon: 'bi-plus-circle-fill' }]
+      ? [{ to: '/app/issues/new', label: 'Report', icon: 'bi-plus-circle-fill', isActive: (path) => path === '/app/issues/new' }]
       : []),
     ...(role === 'admin'
       ? [
-          { to: '/app/users', label: 'Users', icon: 'bi-people-fill' },
-          { to: '/app/categories', label: 'Categories', icon: 'bi-tags-fill' },
+          { to: '/app/users', label: 'Users', icon: 'bi-people-fill', isActive: (path) => path.startsWith('/app/users') },
+          { to: '/app/categories', label: 'Categories', icon: 'bi-tags-fill', isActive: (path) => path.startsWith('/app/categories') },
         ]
       : []),
   ]
@@ -29,7 +32,7 @@ function MobileBottomNavigation({ role }) {
           key={item.to}
           to={item.to}
           end={item.end}
-          className={({ isActive }) => 'mobile-bottom-nav-link' + (isActive ? ' active' : '')}
+          className={({ isActive }) => 'mobile-bottom-nav-link' + ((item.isActive ? item.isActive(pathname) : isActive) ? ' active' : '')}
         >
           <i className={'bi ' + item.icon} aria-hidden="true" />
           <span>{item.label}</span>
