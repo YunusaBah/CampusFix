@@ -31,7 +31,8 @@ export function ThemeProvider({ children }) {
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
 }
 
-// Components call this hook instead of reading or changing the DOM themselves.
+// The provider and hook belong together; this is the standard context module pattern.
+ // eslint-disable-next-line react-refresh/only-export-components
 export function useTheme() {
   const context = useContext(ThemeContext)
   if (!context) throw new Error('useTheme must be used within ThemeProvider')
