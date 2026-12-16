@@ -1,0 +1,9 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {createCategoryService} from "../src/services/categoryService.js";
+const id="507f1f77bcf86cd799439011",actor={_id:"507f1f77bcf86cd799439012"},chain=v=>({sort(){return Promise.resolve(v);}});
+test("lists active categories for non-admins and applies admin filters",async()=>{const calls=[],s=createCategoryService({categoryModel:{find(q){calls.push(q);return chain([]);}}});await s.list({status:"all",sort:"name"},false);assert.deepEqual(calls[0],{isActive:true});await s.list({status:"inactive",sort:"custom",search:"water"},true);assert.deepEqual(calls[1],{isActive:false,$or:[{name:{$regex:"water",$options:"i"}},{description:{$regex:"water",$options:"i"}}]});});
+test("rejects invalid identifiers and hides inactive categories from non-admins",async()=>{const s=createCategoryService({categoryModel:{findById:async()=>({_id:id,isActive:false})}});await assert.rejects(s.getById("bad"),e=>e.code==="INVALID_IDENTIFIER");await assert.rejects(s.getById(id),e=>e.code==="CATEGORY_NOT_FOUND");});
+test("creates categories with authenticated administrator as creator",async()=>{let payload;const s=createCategoryService({categoryModel:{create:async v=>(payload=v,v)}});await s.create({name:"Electrical"},actor);assert.equal(payload.createdBy,actor._id);});
+test("updates allow-listed fields and persists",async()=>{const c={_id:id,name:"Water",isActive:true,saved:false,async save(){this.saved=true;}};const s=createCategoryService({categoryModel:{findById:async()=>c}});const v=await s.update(id,{name:"Plumbing"});assert.equal(v.name,"Plumbing");assert.equal(v.saved,true);});
+test("deactivates categories instead of physically deleting them",async()=>{const c={_id:id,isActive:true,saved:false,async save(){this.saved=true;}};const s=createCategoryService({categoryModel:{findById:async()=>c}});const v=await s.remove(id);assert.equal(v.isActive,false);assert.equal(v.saved,true);});

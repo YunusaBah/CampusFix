@@ -1,0 +1,16 @@
+import {Router} from "express";
+import categoryController from "../controllers/categoryController.js";
+import authenticate from "../middleware/authMiddleware.js";
+import authorizeRoles from "../middleware/authorizeRoles.js";
+import validateRequest from "../middleware/validateRequest.js";
+import validateQuery from "../middleware/validateQuery.js";
+import validateParams from "../middleware/validateParams.js";
+import {createCategorySchema,updateCategorySchema,categoryParamsSchema,categoryQuerySchema} from "../validators/categoryValidator.js";
+const router=Router();
+router.use(authenticate);
+router.get("/",validateQuery(categoryQuerySchema),categoryController.list);
+router.get("/:id",validateParams(categoryParamsSchema),categoryController.getById);
+router.post("/",authorizeRoles("admin"),validateRequest(createCategorySchema),categoryController.create);
+router.patch("/:id",authorizeRoles("admin"),validateParams(categoryParamsSchema),validateRequest(updateCategorySchema),categoryController.update);
+router.delete("/:id",authorizeRoles("admin"),validateParams(categoryParamsSchema),categoryController.remove);
+export default router;

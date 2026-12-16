@@ -14,19 +14,14 @@ import DashboardLayout from './components/DashboardLayout.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 import './App.css'
 import './components/IssuePages.css'
-import './MobileExperience.css'\nimport './DarkTheme.css'
+import './MobileExperience.css'
+import './DarkTheme.css'
 
-/** Sends a signed-in visitor to the role-aware workspace. */
 function RoleHomeRedirect() {
   const { user } = useAuth()
   if (!user) return <Navigate to="/login" replace />
   return <Navigate to="/app" replace />
 }
-
-/**
- * The route tree is the frontend access map.
- * ProtectedRoute checks authentication and, where supplied, the allowed role.
- */
 function AppRoutes() {
   return <Routes>
     <Route path="/" element={<RoleHomeRedirect />} />
@@ -44,17 +39,6 @@ function AppRoutes() {
     <Route path="*" element={<Navigate to="/" replace />} />
   </Routes>
 }
-
 export default function App() {
-  // Providers expose authentication and theme preferences to the entire app.
-  return (
-    <ThemeProvider>
-      <BrowserRouter>
-        <AuthProvider>
-          <Toaster position="top-right" toastOptions={{ duration: 3500 }} />
-          <AppRoutes />
-        </AuthProvider>
-      </BrowserRouter>
-    </ThemeProvider>
-  )
+  return (\n    <ThemeProvider>\n      <BrowserRouter>\n        <AuthProvider>\n          <Toaster position="top-right" toastOptions={{ duration: 3500 }} />\n          <AppRoutes />\n        </AuthProvider>\n      </BrowserRouter>\n    </ThemeProvider>\n  )
 }
