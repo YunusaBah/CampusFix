@@ -1,3 +1,4 @@
+/* Rebuild trigger: theme and subtle field surfaces are part of the current UI release. */
 /* Light controls stay subtly translucent until focus makes the active field clear. */
 :root:not([data-theme='dark']) .form-control,
 :root:not([data-theme='dark']) .form-select,
