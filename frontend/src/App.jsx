@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import { AuthProvider, useAuth } from './context/AuthContext.jsx'
+import { ThemeProvider } from './context/ThemeContext.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
 import DashboardPage from './pages/DashboardPage.jsx'
@@ -15,11 +16,17 @@ import './App.css'
 import './components/IssuePages.css'
 import './MobileExperience.css'
 
+/** Sends a signed-in visitor to the role-aware workspace. */
 function RoleHomeRedirect() {
   const { user } = useAuth()
   if (!user) return <Navigate to="/login" replace />
   return <Navigate to="/app" replace />
 }
+
+/**
+ * The route tree is the frontend access map.
+ * ProtectedRoute checks authentication and, where supplied, the allowed role.
+ */
 function AppRoutes() {
   return <Routes>
     <Route path="/" element={<RoleHomeRedirect />} />
@@ -37,6 +44,17 @@ function AppRoutes() {
     <Route path="*" element={<Navigate to="/" replace />} />
   </Routes>
 }
+
 export default function App() {
-  return <BrowserRouter><AuthProvider><Toaster position="top-right" toastOptions={{ duration: 3500 }} /><AppRoutes /></AuthProvider></BrowserRouter>
+  // Providers expose authentication and theme preferences to the entire app.
+  return (
+    <ThemeProvider>
+      <BrowserRouter>
+        <AuthProvider>
+          <Toaster position="top-right" toastOptions={{ duration: 3500 }} />
+          <AppRoutes />
+        </AuthProvider>
+      </BrowserRouter>
+    </ThemeProvider>
+  )
 }
