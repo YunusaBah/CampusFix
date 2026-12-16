@@ -1,3 +1,4 @@
+/** Public student registration form: validates the form and submits only student account details. */
 import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
@@ -53,7 +54,7 @@ export default function RegisterPage() {
     <AuthLayout mode="register">
       <div className="form-kicker"><span className="kicker-line" /> JOIN THE CAMPUS COMMUNITY</div>
       <h2>Create your account</h2>
-      <p className="form-intro">A few details to get you started. Registration creates a student account.</p>
+      
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
         <div className="mb-3"><label className="form-label" htmlFor="name">Full name</label><div className="input-wrap"><i className="bi bi-person" /><input id="name" autoComplete="name" placeholder="Your full name" className={`form-control ${errors.name ? 'is-invalid' : ''}`} {...register('name')} /></div>{errors.name && <div className="field-error">{errors.name.message}</div>}</div>
         <div className="mb-3"><label className="form-label" htmlFor="email">University email</label><div className="input-wrap"><i className="bi bi-envelope" /><input id="email" type="email" autoComplete="email" placeholder="you@example.com" className={`form-control ${errors.email ? 'is-invalid' : ''}`} {...register('email')} /></div>{errors.email && <div className="field-error">{errors.email.message}</div>}</div>
@@ -62,7 +63,6 @@ export default function RegisterPage() {
         <button className="btn btn-campus w-100 mt-4" type="submit" disabled={submitting}>{submitting ? <><span className="spinner-border spinner-border-sm me-2" />Creating account…</> : <>Create student account <i className="bi bi-arrow-right ms-2" /></>}</button>
       </form>
       <p className="form-switch-copy">Already registered? <Link to="/login">Sign in</Link></p>
-      <div className="security-note"><i className="bi bi-info-circle" /><span>Student registration is open. Administrator and maintenance accounts are provisioned separately.</span></div>
     </AuthLayout>
   )
 }
