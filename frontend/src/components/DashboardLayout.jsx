@@ -1,8 +1,13 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
+import { useTheme } from '../context/ThemeContext.jsx'
 
 const roleLabels = { student: 'Student portal', admin: 'Administration', maintenance: 'Maintenance team' }
 
+/**
+ * Phone navigation is deliberately role-aware: each user sees only the
+ * destinations relevant to their responsibilities.
+ */
 function MobileBottomNavigation({ role }) {
   const { pathname } = useLocation()
   const items = [
@@ -44,6 +49,7 @@ function MobileBottomNavigation({ role }) {
 
 export default function DashboardLayout() {
   const { user, logout } = useAuth()
+  const { theme, toggleTheme } = useTheme()
   const role = user?.role || 'student'
   const firstName = user?.name?.trim().split(/\s+/)[0] || 'there'
 
@@ -90,6 +96,15 @@ export default function DashboardLayout() {
             <span>{roleLabels[role]}</span>
           </div>
           <div className="topbar-account">
+            <button
+              type="button"
+              className="theme-toggle"
+              onClick={toggleTheme}
+              aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+              title={theme === 'dark' ? 'Light theme' : 'Dark theme'}
+            >
+              <i className={'bi ' + (theme === 'dark' ? 'bi-sun-fill' : 'bi-moon-stars-fill')} aria-hidden="true" />
+            </button>
             <div className="account-avatar" aria-hidden="true">{firstName.charAt(0).toUpperCase()}</div>
             <div className="account-copy">
               <strong>{user?.name || 'CampusFix user'}</strong>
