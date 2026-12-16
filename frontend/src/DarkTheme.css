@@ -1,3 +1,22 @@
+/* Light controls stay subtly translucent until focus makes the active field clear. */
+:root:not([data-theme='dark']) .form-control,
+:root:not([data-theme='dark']) .form-select,
+:root:not([data-theme='dark']) input,
+:root:not([data-theme='dark']) select,
+:root:not([data-theme='dark']) textarea {
+  background-color: rgb(255 254 250 / 72%);
+  border-color: #e6dfd4;
+}
+:root:not([data-theme='dark']) .form-control::placeholder,
+:root:not([data-theme='dark']) input::placeholder,
+:root:not([data-theme='dark']) textarea::placeholder {
+  color: #a29a8e;
+  opacity: 1;
+}
+:root:not([data-theme='dark']) .form-control:focus,
+:root:not([data-theme='dark']) .form-select:focus {
+  background-color: #fffefa;
+}
 /* Dark palette overrides are isolated so responsive layout rules remain unchanged. */
 :root[data-theme='dark'] {
  color-scheme:dark; --campus-orange:#f39a4c; --campus-orange-dark:#ffb36f;
