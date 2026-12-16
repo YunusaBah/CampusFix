@@ -40,6 +40,10 @@ body {
 .dashboard-shell,
 .dashboard-main {
   min-width: 0;
+}
+
+#root,
+.dashboard-shell {
   width: 100%;
 }
 
