@@ -1,3 +1,4 @@
+/** Role-aware report list: applies search and filters, renders paginated results, and enforces the UI's permitted actions. */
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
@@ -49,12 +50,9 @@ export default function IssuesPage() {
   }
 
   const heading = isAdmin ? 'Campus issue queue' : isMaintenance ? 'Assigned work' : 'My reports'
-  const description = isAdmin
-    ? 'Review reports from across the university, assign maintenance staff and monitor resolution.'
-    : isMaintenance ? 'Review issues assigned to you and keep their progress up to date.' : 'Submit campus problems and follow every update until resolution.'
 
   return <>
-    <div className="dashboard-heading issue-page-heading"><div><span className="dashboard-eyebrow">{isAdmin ? 'ADMINISTRATION' : isMaintenance ? 'MAINTENANCE WORKSPACE' : 'ISSUE MANAGEMENT'}</span><h1>{heading}</h1><p>{description}</p></div>{!isAdmin && !isMaintenance && <Link className="btn btn-campus" to="/app/issues/new"><i className="bi bi-plus-lg me-2" />Report an issue</Link>}</div>
+    <div className="dashboard-heading issue-page-heading"><div><span className="dashboard-eyebrow">{isAdmin ? 'ADMINISTRATION' : isMaintenance ? 'MAINTENANCE WORKSPACE' : 'ISSUE MANAGEMENT'}</span><h1>{heading}</h1></div>{!isAdmin && !isMaintenance && <Link className="btn btn-campus" to="/app/issues/new"><i className="bi bi-plus-lg me-2" />Report an issue</Link>}</div>
     <section className="dashboard-panel issue-list-panel">
       <div className="issue-filters">
         <div className="issue-search"><i className="bi bi-search" /><input aria-label="Search reports" className="form-control" placeholder="Search ticket, title or location…" value={filters.search} onChange={(event) => changeFilter('search', event.target.value)} /></div>
