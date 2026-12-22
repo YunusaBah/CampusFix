@@ -38,8 +38,8 @@ export default function UsersPage() {
     setFilters(old => ({ ...old, [key]: value, page: 1 }))
   }
 
-  const closeModal = () => {
-    if (saving) return
+  const closeModal = (force = false) => {
+    if (saving && !force) return
     setModalOpen(false)
     setEditing(null)
     setForm(blank)
@@ -71,7 +71,7 @@ export default function UsersPage() {
         await createMaintenanceUser({ name: name.trim(), email: email.trim(), phone: phone || null, password })
       }
       toast.success(editing ? 'User updated' : 'Maintenance account created')
-      closeModal()
+      closeModal(true)
       await load()
     } catch (error) {
       toast.error(getApiError(error))
