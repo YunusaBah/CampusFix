@@ -35,8 +35,8 @@ export default function CategoriesPage() {
     setFilters(next)
   }
 
-  const closeModal = () => {
-    if (saving) return
+  const closeModal = (force = false) => {
+    if (saving && !force) return
     setModalOpen(false)
     setEditing(null)
     setForm(empty)
@@ -69,7 +69,7 @@ export default function CategoriesPage() {
       if (editing) await updateCategory(editing._id, payload)
       else await createCategory(payload)
       toast.success(editing ? 'Category updated' : 'Category created')
-      closeModal()
+      closeModal(true)
       await load()
     } catch (error) {
       toast.error(getApiError(error))
