@@ -561,3 +561,62 @@ button {
     flex: 1 1 100%;
   }
 }
+
+/* Mobile navigation polish: make the current destination unmistakable and
+   keep role context visible without crowding the account controls. */
+@media (max-width: 760px) {
+  .topbar-context { flex: 1 1 auto; }
+  .topbar-role-label {
+    display: inline-flex;
+    align-items: center;
+    max-width: 38vw;
+    overflow: hidden;
+    padding: 4px 8px;
+    border: 1px solid #eee5d8;
+    border-radius: 999px;
+    background: #fff8ee;
+    color: #8b4a18;
+    font-size: 10px;
+    font-weight: 750;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .mobile-bottom-nav {
+    justify-content: stretch;
+    gap: 5px;
+    padding-right: max(8px, env(safe-area-inset-right));
+    padding-left: max(8px, env(safe-area-inset-left));
+  }
+  .mobile-bottom-nav-link {
+    position: relative;
+    min-height: 54px;
+    border: 1px solid transparent;
+    font-size: 10px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mobile-bottom-nav-link.active {
+    border-color: rgba(232,117,22,.16);
+    background: linear-gradient(180deg, rgba(255,240,223,.98), rgba(255,240,223,.68));
+    color: var(--campus-orange-dark);
+  }
+  .mobile-bottom-nav-link.active::before {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 24px;
+    height: 3px;
+    border-radius: 0 0 4px 4px;
+    background: var(--campus-orange);
+    content: "";
+    transform: translateX(-50%);
+  }
+  .mobile-bottom-nav-link:active { transform: scale(.97); }
+}
+@media (max-width: 420px) {
+  .topbar-role-label { max-width: 31vw; font-size: 9px; }
+  .topbar-account { gap: 6px; }
+  .topbar-account .account-avatar { width: 32px; height: 32px; }
+  .topbar-account .theme-toggle,.topbar-account .topbar-logout { width: 36px; height: 36px; }
+  .mobile-bottom-nav { gap: 2px; padding-right: 5px; padding-left: 5px; }
+  .mobile-bottom-nav-link { padding-inline: 1px; font-size: 9px; }
+}

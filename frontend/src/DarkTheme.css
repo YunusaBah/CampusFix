@@ -88,3 +88,36 @@
 .auth-story .story-footer span:last-child,
 .dashboard-heading > div > p,
 .panel-heading > div > p { display: none !important; }
+
+/* The login card remains readable in dark mode while preserving the orange accent. */
+:root[data-theme='dark'] .auth-form-wrap--login {
+  color: var(--campus-text);
+  background: #211f1b;
+  border-color: #39352e;
+  box-shadow: 0 18px 48px rgb(0 0 0 / 24%);
+}
+:root[data-theme='dark'] .auth-form-wrap--login .form-intro,
+:root[data-theme='dark'] .login-security-card p,
+:root[data-theme='dark'] .login-role-item p { color: #aaa297; }
+:root[data-theme='dark'] .login-security-card {
+  background: #30271f;
+  border-color: #4a3928;
+  color: #ded2c1;
+}
+:root[data-theme='dark'] .login-security-card strong,
+:root[data-theme='dark'] .login-role-item strong,
+:root[data-theme='dark'] .login-role-guide h3 { color: #f0e9df; }
+:root[data-theme='dark'] .login-security-icon,
+:root[data-theme='dark'] .login-role-icon { color: #ffc18c; background: #49301f; }
+:root[data-theme='dark'] .login-role-item { background: #292620; border-color: #39352e; }
+:root[data-theme='dark'] .topbar-role-label { color: #ffc18c; background: #3b2a1d; border-color: #51402e; }
+:root[data-theme='dark'] .mobile-bottom-nav-link.active {
+  color: #ffc18c;
+  background: linear-gradient(180deg, #49301f, #35271d);
+  border-color: #62452e;
+}
+
+:root:not([data-theme='dark']) .auth-form-wrap--login .form-intro,
+:root[data-theme='dark'] .auth-form-wrap--login .form-intro { display: block !important; }
+:root:not([data-theme='dark']) .auth-form-wrap--login .form-kicker,
+:root[data-theme='dark'] .auth-form-wrap--login .form-kicker { display: flex !important; }

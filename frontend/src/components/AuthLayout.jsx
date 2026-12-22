@@ -16,7 +16,7 @@ export default function AuthLayout({ children, mode = 'login' }) {
           <div className="story-copy">
             <span className="eyebrow">THE UNIVERSITY OF THE GAMBIA</span>
             <h1>A better campus<br /><em>starts with us.</em></h1>
-            <p>See an issue around campus? Report it, follow its progress, and help make our university a better place to learn and work.</p>
+            <p>CampusFix gives the university community one place to report campus problems, follow their progress and coordinate the work needed to resolve them.</p>
           </div>
           <div className="story-footer">
             <span><i className="bi bi-geo-alt-fill" /> University of The Gambia</span>
@@ -35,7 +35,7 @@ export default function AuthLayout({ children, mode = 'login' }) {
             </Link>
           </span>
         </div>
-        <div className="auth-form-wrap">{children}</div>
+        <div className={`auth-form-wrap auth-form-wrap--${mode}`}>{children}</div>
         <footer className="auth-legal">
           <span>A campus that works better, together.</span>
           <span>© {new Date().getFullYear()} CampusFix</span>

@@ -31,12 +31,14 @@ function MobileBottomNavigation({ role }) {
   ]
 
   return (
-    <nav className="mobile-bottom-nav" aria-label="Mobile navigation">
+    <nav className="mobile-bottom-nav" aria-label="CampusFix mobile navigation">
       {items.map((item) => (
         <NavLink
           key={item.to}
           to={item.to}
           end={item.end}
+          title={item.label}
+          aria-label={item.label}
           className={({ isActive }) => 'mobile-bottom-nav-link' + ((item.isActive ? item.isActive(pathname) : isActive) ? ' active' : '')}
         >
           <i className={'bi ' + item.icon} aria-hidden="true" />
@@ -93,7 +95,7 @@ export default function DashboardLayout() {
           <div className="topbar-context">
             <span className="topbar-mobile-brand">Campus<span>Fix</span></span>
             <span className="topbar-divider">/</span>
-            <span>{roleLabels[role]}</span>
+            <span className="topbar-role-label">{roleLabels[role]}</span>
           </div>
           <div className="topbar-account">
             <button
