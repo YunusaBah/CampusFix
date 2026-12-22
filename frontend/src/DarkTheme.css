@@ -116,3 +116,8 @@
   background: linear-gradient(180deg, #49301f, #35271d);
   border-color: #62452e;
 }
+
+:root:not([data-theme='dark']) .auth-form-wrap--login .form-intro,
+:root[data-theme='dark'] .auth-form-wrap--login .form-intro { display: block !important; }
+:root:not([data-theme='dark']) .auth-form-wrap--login .form-kicker,
+:root[data-theme='dark'] .auth-form-wrap--login .form-kicker { display: flex !important; }
