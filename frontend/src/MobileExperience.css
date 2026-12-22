@@ -620,3 +620,31 @@ button {
   .mobile-bottom-nav { gap: 2px; padding-right: 5px; padding-left: 5px; }
   .mobile-bottom-nav-link { padding-inline: 1px; font-size: 9px; }
 }
+
+/* Keep the mobile app header and bottom navigation in the same tone as table headings. */
+@media (max-width: 760px) {
+  .dashboard-topbar {
+    background: #27231e;
+    border-bottom-color: #443a2e;
+    color: #fff0dc;
+  }
+  .topbar-mobile-brand { color: #fff8ef; }
+  .topbar-divider { color: #a9967e; }
+  .topbar-role-label {
+    color: #ffe1bd;
+    background: #393229;
+    border-color: #574737;
+  }
+  .mobile-bottom-nav {
+    background: rgb(39 35 30 / 98%);
+    border-top-color: #574737;
+    box-shadow: 0 -8px 28px rgb(0 0 0 / 22%);
+  }
+  .mobile-bottom-nav-link { color: #d2c0a8; }
+  .mobile-bottom-nav-link.active {
+    color: #fff0dc;
+    background: #51402e;
+    border-color: #745331;
+  }
+  .mobile-bottom-nav-link.active::before { background: #ffbd3d; }
+}

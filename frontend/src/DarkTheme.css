@@ -121,3 +121,42 @@
 :root[data-theme='dark'] .auth-form-wrap--login .form-intro { display: block !important; }
 :root:not([data-theme='dark']) .auth-form-wrap--login .form-kicker,
 :root[data-theme='dark'] .auth-form-wrap--login .form-kicker { display: flex !important; }
+
+/* Keep the shared dark navigation/table palette and administrator dialogs coherent. */
+:root[data-theme='dark'] .dashboard-topbar,
+:root[data-theme='dark'] .mobile-bottom-nav,
+:root[data-theme='dark'] .table thead th,
+:root[data-theme='dark'] .admin-management-panel .table thead th {
+  background: #27231e;
+  border-color: #574737;
+  color: #ffe1bd;
+}
+:root[data-theme='dark'] .topbar-context,
+:root[data-theme='dark'] .topbar-divider { color: #d8c5ad; }
+:root[data-theme='dark'] .topbar-mobile-brand,
+:root[data-theme='dark'] .topbar-account .account-copy strong { color: #fff8ef; }
+:root[data-theme='dark'] .topbar-role-label {
+  color: #ffe1bd;
+  background: #393229;
+  border-color: #574737;
+}
+:root[data-theme='dark'] .mobile-bottom-nav-link { color: #d2c0a8; }
+:root[data-theme='dark'] .mobile-bottom-nav-link.active {
+  color: #fff0dc;
+  background: #51402e;
+  border-color: #745331;
+}
+:root[data-theme='dark'] .admin-modal-card {
+  color: #eee8de;
+  background: #211f1b;
+  border-color: #514a3f;
+}
+:root[data-theme='dark'] .admin-modal-heading h2 { color: #f4eee4; }
+:root[data-theme='dark'] .admin-modal-close {
+  color: #e5ded2;
+  background: #302c25;
+  border-color: #514a3f;
+}
+@media (max-width: 650px) {
+  :root[data-theme='dark'] .admin-modal-actions { background: #211f1b; }
+}
