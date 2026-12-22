@@ -143,3 +143,21 @@
 @media (max-width: 420px) {
   .auth-form-wrap--login { padding: 22px 16px 19px; }
 }
+
+/* The mobile login card sits lower over the landing artwork; the top header stays in its own row. */
+@media (max-width: 680px) {
+  .auth-panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+  .auth-panel-top { position: relative; z-index: 3; flex: 0 0 auto; }
+  .auth-form-wrap--login {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    margin: auto auto clamp(24px, 7vh, 62px);
+  }
+  .auth-legal { position: relative; z-index: 2; flex: 0 0 auto; }
+}
