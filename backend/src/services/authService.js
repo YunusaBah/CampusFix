@@ -22,8 +22,15 @@ export const createAuthService = ({
       }
     );
 
-  const assertUtgEmail = (email) => {\n    if (!/^[^\\s@]+@utg\\.edu\\.gm$/i.test(email || "")) {\n      throw new AppError("Please use your official UTG email address (example@utg.edu.gm).", 400, "UTG_EMAIL_REQUIRED");\n    }\n  };\n\n  const register = async ({ name, email, password, phone }) => {\n    assertUtgEmail(email);
-    const existingUser = await userModel.findOne({ email });
+  const assertUtgEmail = (email) => {
+    if (!/^[^\s@]+@utg\.edu\.gm$/i.test(email || "")) {
+      throw new AppError("Please use your official UTG email address (example@utg.edu.gm).", 400, "UTG_EMAIL_REQUIRED");
+    }
+  };
+
+  const register = async ({ name, email, password, phone }) => {
+    assertUtgEmail(email);
+  const existingUser = await userModel.findOne({ email });
     if (existingUser) {
       throw new AppError("An account with this email already exists", 409, "EMAIL_ALREADY_REGISTERED");
     }
