@@ -12,7 +12,7 @@ const passwordSchema = z.string()
 // Every self-registered account is a student; privileged roles are provisioned separately.
 export const registerSchema = z.object({
   name: z.string().trim().min(2).max(80),
-  email: z.string().trim().email().max(254).transform((value) => value.toLowerCase()),
+  email: z.string().trim().email().max(254).regex(/^[^\\s@]+@utg\\.edu\\.gm$/i, "Please use your official UTG email address (example@utg.edu.gm).").transform((value) => value.toLowerCase()),
   password: passwordSchema,
   phone: z.string().trim().max(25).optional().or(z.literal("")),
 }).strict();
