@@ -15,6 +15,12 @@ test("registration normalizes email and accepts only public student fields", () 
   assert.equal(Object.hasOwn(result.data, "role"), false);
 });
 
+test("registration rejects email addresses outside the exact UTG domain", () => {
+  for (const email of ["student@gmail.com", "student@utg.com", "student@utg.edu.gm.example.com"]) {
+    assert.equal(registerSchema.safeParse({ name: "Campus Student", email, password: "StrongPass123" }).success, false);
+  }
+});
+
 test("registration rejects attempts to assign privileged roles", () => {
   const result = registerSchema.safeParse({
     name: "Campus Student",
@@ -43,6 +49,12 @@ test("login accepts normalized email and requires a password", () => {
   assert.equal(result.success, true);
   assert.equal(result.data.email, "student@utg.edu.gm");
   assert.equal(loginSchema.safeParse({ email: "student@utg.edu.gm" }).success, false);
+});
+
+test("login rejects email addresses outside the exact UTG domain", () => {
+  for (const email of ["student@gmail.com", "student@utg.com", "student@utg.edu.gm.example.com"]) {
+    assert.equal(loginSchema.safeParse({ email, password: "StrongPass123" }).success, false);
+  }
 });
 
 test("login rejects unexpected properties", () => {
