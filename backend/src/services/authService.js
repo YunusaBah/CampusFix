@@ -50,7 +50,8 @@ export const createAuthService = ({
     };
   };
 
-  const login = async ({ email, password }) => {\n    assertUtgEmail(email);
+  const login = async ({ email, password }) => {
+    assertUtgEmail(email);
     // Password is select:false in the schema and must be explicitly requested.
     const user = await userModel.findOne({ email }).select("+password");
 
