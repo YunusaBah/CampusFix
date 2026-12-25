@@ -22,8 +22,15 @@ export const createAuthService = ({
       }
     );
 
+  const assertUtgEmail = (email) => {
+    if (!/^[^\s@]+@utg\.edu\.gm$/i.test(email || "")) {
+      throw new AppError("Please use your official UTG email address (example@utg.edu.gm).", 400, "UTG_EMAIL_REQUIRED");
+    }
+  };
+
   const register = async ({ name, email, password, phone }) => {
-    const existingUser = await userModel.findOne({ email });
+    assertUtgEmail(email);
+  const existingUser = await userModel.findOne({ email });
     if (existingUser) {
       throw new AppError("An account with this email already exists", 409, "EMAIL_ALREADY_REGISTERED");
     }
@@ -44,6 +51,7 @@ export const createAuthService = ({
   };
 
   const login = async ({ email, password }) => {
+    assertUtgEmail(email);
     // Password is select:false in the schema and must be explicitly requested.
     const user = await userModel.findOne({ email }).select("+password");
 

@@ -20,7 +20,7 @@ const userSchema = new mongoose.Schema(
       lowercase: true,
       trim: true,
       maxlength: [254, "Email address is too long"],
-      match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "Enter a valid email address"],
+      match: [/^[^\s@]+@utg\.edu\.gm$/, "Use your official UTG email address (example@utg.edu.gm)"],
     },
     // Excluded from normal queries and always removed from serialized output.
     password: {
