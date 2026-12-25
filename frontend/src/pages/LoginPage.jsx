@@ -9,7 +9,7 @@ import { useAuth } from '../context/AuthContext.jsx'
 import { getApiError } from '../services/api.js'
 
 const schema = z.object({
-  email: z.string().trim().email('Enter a valid email address'),
+  email: z.string().trim().email('Enter a valid email address').regex(/^[^\\s@]+@utg\\.edu\\.gm$/i, 'Please use your official UTG email address (example@utg.edu.gm).').transform((value) => value.toLowerCase()),
   password: z.string().min(1, 'Enter your password'),
 })
 
@@ -50,12 +50,12 @@ export default function LoginPage() {
               id="email"
               type="email"
               autoComplete="email"
-              placeholder="you@example.com"
+              placeholder="example@utg.edu.gm"
               className={`form-control ${errors.email ? 'is-invalid' : ''}`}
               {...register('email')}
             />
           </div>
-          {errors.email && <div className="field-error">{errors.email.message}</div>}
+          {errors.email && <div className="field-error">{errors.email.message}</div>}<div className="form-text">Use your official UTG address ending in @utg.edu.gm.</div>
         </div>
         <div className="mb-2">
           <label className="form-label" htmlFor="password">Password</label>
