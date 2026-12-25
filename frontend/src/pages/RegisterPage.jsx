@@ -11,7 +11,7 @@ import { getApiError } from '../services/api.js'
 
 const schema = z.object({
   name: z.string().trim().min(2, 'Enter your full name').max(80),
-  email: z.string().trim().email('Enter a valid email address').regex(/^[^\\s@]+@utg\\.edu\\.gm$/i, 'Please use your official UTG email address (example@utg.edu.gm).').transform((value) => value.toLowerCase()),
+  email: z.string().trim().email('Enter a valid email address').regex(/^[^\s@]+@utg\.edu\.gm$/i, 'Please use your official UTG email address (example@utg.edu.gm).').transform((value) => value.toLowerCase()),
   phone: z.string().trim().max(25, 'Phone number is too long').optional(),
   password: z.string().min(8, 'Use at least 8 characters').max(72, 'Password is too long'),
   confirmPassword: z.string(),
