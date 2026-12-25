@@ -9,7 +9,7 @@ import { useAuth } from '../context/AuthContext.jsx'
 import { getApiError } from '../services/api.js'
 
 const schema = z.object({
-  email: z.string().trim().email('Enter a valid email address').regex(/^[^\\s@]+@utg\\.edu\\.gm$/i, 'Please use your official UTG email address (example@utg.edu.gm).').transform((value) => value.toLowerCase()),
+  email: z.string().trim().email('Enter a valid email address').regex(/^[^\s@]+@utg\.edu\.gm$/i, 'Please use your official UTG email address (example@utg.edu.gm).').transform((value) => value.toLowerCase()),
   password: z.string().min(1, 'Enter your password'),
 })
 
